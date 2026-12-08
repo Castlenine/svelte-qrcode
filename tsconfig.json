@@ -11,6 +11,7 @@
       "DOM.Iterable",
       "ESNext"
     ],
+    "target": "ES2022", // `svelte-package` compiles `dist/*.js` for this target; ES2022 (class and private fields) is what the Svelte 5 runtime already requires, from 5.0.0 on
     "allowJs": true, // Allow JavaScript files to be compiled
     "checkJs": true, // Check JavaScript files
     "declaration": true, // Generates corresponding .d.ts files
