@@ -24,6 +24,7 @@ Usage:
 	import { createEventDispatcher } from "svelte";
 
 	import { QRCode } from "$lib/index.js";
+	import { getSymbolSize } from "$lib/qrcode/encoder/matrix.js";
 
 	import CopyButton from "$shared/CopyButton.svelte";
 	import { keyboardScrollable } from "$shared/keyboard-scrollable.js";
@@ -111,6 +112,8 @@ Usage:
 		dispatch("reset");
 	}
 
+	$: symbolSize = encoding ? getSymbolSize(encoding.version) : 0;
+
 	$: eventCountLabel = eventLog.length === 1 ? "1 entry" : `${eventLog.length} entries`;
 
 	$: if (!qrCodeProps.shouldGenerateDownloadUrl) download = undefined;
@@ -121,7 +124,11 @@ Usage:
 		<h2 id="preview-title" class="preview-title">Preview</h2>
 		{#if encoding}
 			<ul class="chip-list" aria-label="Resolved encoding">
-				<li class="chip">Level <strong>{encoding.errorCorrectionLevel}</strong></li>
+				<li class="chip">
+					Symbol version <strong>{encoding.version}</strong> ·
+					<strong>{symbolSize}×{symbolSize}</strong>
+				</li>
+				<li class="chip">Error correction <strong>{encoding.errorCorrectionLevel}</strong></li>
 				<li class="chip">Mode <strong>{encoding.mode}</strong></li>
 			</ul>
 		{/if}
@@ -200,10 +207,9 @@ Usage:
 
 	.preview-header {
 		display: flex;
-		gap: 0.5rem 1rem;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		align-items: center;
+		gap: 0.5rem;
+		flex-direction: column;
+		align-items: flex-start;
 	}
 
 	.preview-title {
@@ -290,6 +296,12 @@ Usage:
 		gap: 0.5rem;
 		flex-wrap: wrap;
 		align-items: center;
+	}
+
+	.preview-actions .button {
+		min-height: 2.25rem;
+		padding: 0.375rem 0.875rem;
+		font-size: 0.875rem;
 	}
 
 	.reset-button {
