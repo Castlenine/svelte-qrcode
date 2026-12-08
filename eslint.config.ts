@@ -98,10 +98,11 @@ const NO_SINGLE_QUOTED_DOUBLE_QUOTE = {
 const MODULE_SPECIFIER_SELECTOR =
 	":matches(ImportDeclaration, ExportNamedDeclaration, ExportAllDeclaration, ImportExpression, TSExternalModuleReference, TSImportType, CallExpression[callee.object.name='vi'][callee.property.name=/^(?:mock|doMock|unmock|doUnmock|importActual|importMock)$/]) > Literal";
 
-// esquery regex literals end at the first `/`, so the slash is written as `\x2F`
-const RELATIVE_OR_SUBPATH_SPECIFIER = String.raw`^(?:\.\.?\x2F|#)`;
+// esquery regex literals end at the first `/`, so the slash is written as `\x2F`. Bare `.` and `..` count too
+const RELATIVE_OR_SUBPATH_SPECIFIER = String.raw`^(?:\.\.?(?:\x2F|$)|#)`;
 const TYPESCRIPT_EXTENSION = String.raw`\.[cm]?tsx?`;
-const FULLY_SPECIFIED_EXTENSION = String.raw`\.(?:js|svelte|json|css|svg)`;
+// Any file extension (`.js`, `.svelte`, `.png`, …); a `.ts` ending is reported by the second restriction instead
+const FULLY_SPECIFIED_EXTENSION = String.raw`\.[A-Za-z0-9]+`;
 const QUERY_SUFFIX = String.raw`(?:\?[^?]*)?$`;
 
 const FULLY_SPECIFIED_IMPORT_RESTRICTIONS = [
