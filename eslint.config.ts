@@ -415,7 +415,7 @@ const CONFIGURATION = defineConfig(
 
 	// ─── Override: Test Files ─────────────────────────────────────────────────────
 	{
-		files: ["**/*.test.ts", "**/*.spec.ts"],
+		files: ["**/*.test.ts"],
 		rules: {
 			"sonarjs/cognitive-complexity": "off", // Test suites have deeply nested describe/it blocks and complex setup
 			"max-lines-per-function": "off", // Test functions are naturally long with multiple assertions and scenarios
