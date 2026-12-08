@@ -1,7 +1,7 @@
 {
   "name": "@castlenine/svelte-qrcode",
   "description": "QR Code generator component for Svelte & SvelteKit, with no dependencies",
-  "version": "3.0.1",
+  "version": "4.0.0",
   "license": "MIT",
   "author": {
     "name": "Alex Castlenine",
@@ -44,7 +44,7 @@
     "package": "svelte-kit sync && svelte-package && publint",
     "prepare": "svelte-kit sync",
     "prepublishOnly": "pnpm package",
-    "publish-package": "pnpm publish --access public --tag legacy",
+    "publish-package": "pnpm publish --access public",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "test": "vitest run",

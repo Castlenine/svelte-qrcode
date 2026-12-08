@@ -1,5 +1,6 @@
-# v3 (Svelte 3 and 4) is released from `v3/master` under the npm dist-tag `legacy`; `master` carries v4 (Svelte 5).
-publishBranch: v3/master
+# v4 (Svelte 5) is released from `master` under the npm dist-tag `latest`; v3 (Svelte 3 and 4) is released from
+# `v3/master` under the npm dist-tag `legacy`.
+publishBranch: master
 # Fail installs when Node or dependency engines are incompatible with the current runtime.
 engineStrict: true
 # Never auto-install before `pnpm run` — the implicit install is destructive in non-TTY
