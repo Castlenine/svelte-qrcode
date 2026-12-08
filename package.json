@@ -36,6 +36,7 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build && pnpm package",
+    "build:cloudflare": "vite build",
     "package": "svelte-kit sync && svelte-package && publint",
     "prepublishOnly": "pnpm package",
     "publish-package": "pnpm publish --access public --tag legacy",

@@ -8,9 +8,10 @@ const config = {
 	preprocess: vitePreprocess(),
 
 	kit: {
-		// The demo (`src/routes/`) is fully prerendered (`src/routes/+layout.ts`) and deployed as a static site to
-		// Cloudflare (https://svelte-qrcode.castlenine.io): `pnpm build` writes it to `build/`. `strict` (the default)
-		// fails the build if any route cannot be prerendered. The published package is built by `svelte-package`.
+		// The demo (`src/routes/`) is fully prerendered (`src/routes/+layout.ts`) into `build/` and deployed as a static
+		// site to Cloudflare (https://svelte-qrcode.castlenine.io) with `pnpm build:cloudflare`. `strict` (the default)
+		// fails the build when a route cannot be prerendered. The published package is built by `svelte-package`
+		// (`pnpm package`, also run by `pnpm build`).
 		adapter: adapter(),
 
 		alias: {
@@ -24,7 +25,7 @@ const config = {
 		typescript: {
 			/**
 			 * SvelteKit 1 writes `importsNotUsedAsValues` and `preserveValueImports` (plus the `ignoreDeprecations`
-			 * that silenced them) into `.svelte-kit/tsconfig.json`; TypeScript 5.6+ rejects both options (TS5102).
+			 * that silenced them) into `.svelte-kit/tsconfig.json`; TypeScript 5.5+ rejects both options (TS5102).
 			 * `tsconfig.json` sets their replacement, `verbatimModuleSyntax`.
 			 *
 			 * @param {{ compilerOptions?: Record<string, unknown> }} tsconfig - The generated tsconfig, edited in place
