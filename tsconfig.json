@@ -49,6 +49,6 @@
     "dist",
     "node_modules",
     "static",
-    "svelte-kit"
+    ".svelte-kit"
   ]
 }
