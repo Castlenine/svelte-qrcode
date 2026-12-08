@@ -1,12 +1,12 @@
-import type { Frame, Point } from "./path";
-import type { Raster } from "$test-helpers/render-svg";
+import type { Frame, Point } from "./path.js";
+import type { Raster } from "#test-helpers/render-svg.js";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { ensureResvg, rasterize } from "$test-helpers/render-svg";
-import { getDarkCoverage, getRadialRuns } from "$test-helpers/raster-geometry";
+import { ensureResvg, rasterize } from "#test-helpers/render-svg.js";
+import { getDarkCoverage, getRadialRuns } from "#test-helpers/raster-geometry.js";
 
-import { roundedDiscPath } from "./path";
+import { roundedDiscPath } from "./path.js";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 

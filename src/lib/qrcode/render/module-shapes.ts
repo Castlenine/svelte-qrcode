@@ -1,8 +1,15 @@
-import type { Box, CornerSizes, Frame, Point } from "./path";
-import type { ModulesShape } from "$lib/qrcode/types";
+import type { Box, CornerSizes, Frame, Point } from "./path.js";
+import type { ModulesShape } from "#lib/qrcode/types.js";
 
-import { circlePath, cornerBoxPath, getRotatedSquarePoints, getStarPoints, polygonPath, rectanglePath } from "./path";
-import { hashIntegerPair } from "./hash";
+import {
+	circlePath,
+	cornerBoxPath,
+	getRotatedSquarePoints,
+	getStarPoints,
+	polygonPath,
+	rectanglePath,
+} from "./path.js";
+import { hashIntegerPair } from "./hash.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 

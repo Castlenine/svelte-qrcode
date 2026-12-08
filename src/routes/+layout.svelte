@@ -5,25 +5,30 @@ Demo site shell: skip link, header with the site navigation, page content and fo
 -->
 
 <script lang="ts">
-	import { page } from "$app/stores";
+	import type { LayoutProps } from "./$types.js";
 
-	import { GITHUB_URL, NPM_URL, PACKAGE_NAME } from "$shared/sample-values";
+	import { page } from "$app/state";
+	import { resolve } from "$app/paths";
+
+	import { GITHUB_URL, NPM_URL, PACKAGE_NAME } from "#shared/sample-values.js";
+
+	const { children }: LayoutProps = $props();
 
 	const NAVIGATION_LINKS = [
-		{ href: "/", label: "Playground" },
-		{ href: "/gallery", label: "Gallery" },
+		{ label: "Playground", routeId: "/" },
+		{ label: "Gallery", routeId: "/gallery" },
 	] as const;
 	const SITE_URL = "https://svelte-qrcode.castlenine.io";
 
-	$: canonicalUrl = `${SITE_URL}${$page.url.pathname}`;
+	const CANONICAL_URL = $derived(`${SITE_URL}${page.url.pathname}`);
 </script>
 
 <svelte:head>
-	<link href={canonicalUrl} rel="canonical" />
+	<link href={CANONICAL_URL} rel="canonical" />
 	<meta name="theme-color" content="#060906" />
 	<meta content={PACKAGE_NAME} property="og:site_name" />
 	<meta content="website" property="og:type" />
-	<meta content={canonicalUrl} property="og:url" />
+	<meta content={CANONICAL_URL} property="og:url" />
 </svelte:head>
 
 <div class="site">
@@ -31,17 +36,19 @@ Demo site shell: skip link, header with the site navigation, page content and fo
 
 	<header class="site-header">
 		<div class="site-header-inner">
-			<a class="brand" href="/">
+			<a class="brand" href={resolve("/")}>
 				<span class="brand-name">svelte-qrcode</span>
 			</a>
 			<nav aria-label="Main">
 				<ul class="navigation-list">
-					{#each NAVIGATION_LINKS as link (link.href)}
+					{#each NAVIGATION_LINKS as link (link.routeId)}
 						<li>
 							<a
 								class="navigation-link"
-								href={link.href}
-								aria-current={$page.url.pathname === link.href ? "page" : undefined}>{link.label}</a>
+								href={resolve(link.routeId)}
+								aria-current={page.route.id === link.routeId ? "page" : undefined}>
+								{link.label}
+							</a>
 						</li>
 					{/each}
 				</ul>
@@ -50,7 +57,7 @@ Demo site shell: skip link, header with the site navigation, page content and fo
 	</header>
 
 	<main id="main-content" class="site-main" tabindex="-1">
-		<slot></slot>
+		{@render children()}
 	</main>
 
 	<footer class="site-footer">
@@ -61,8 +68,8 @@ Demo site shell: skip link, header with the site navigation, page content and fo
 				Made by <a href="https://castlenine.io" rel="noopener noreferrer" target="_blank">Alex Castlenine</a>
 			</p>
 			<ul class="footer-links">
-				<li><a href={GITHUB_URL} rel="noopener noreferrer" target="_blank">GitHub</a></li>
-				<li><a href={NPM_URL} rel="noopener noreferrer" target="_blank">npm</a></li>
+				<li><a href={GITHUB_URL} rel="external noopener noreferrer" target="_blank">GitHub</a></li>
+				<li><a href={NPM_URL} rel="external noopener noreferrer" target="_blank">npm</a></li>
 			</ul>
 		</div>
 	</footer>

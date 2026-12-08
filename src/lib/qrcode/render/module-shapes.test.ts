@@ -1,13 +1,13 @@
-import type { Frame } from "./path";
-import type { ModulesShape } from "$lib/qrcode/types";
-import type { QrMatrix } from "$lib/qrcode/encoder/encode";
-import type { Raster } from "$test-helpers/render-svg";
-import type { RenderOptions } from "./svg";
+import type { Frame } from "./path.js";
+import type { ModulesShape } from "#lib/qrcode/types.js";
+import type { QrMatrix } from "#lib/qrcode/encoder/encode.js";
+import type { Raster } from "#test-helpers/render-svg.js";
+import type { RenderOptions } from "./svg.js";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { MODULES_SHAPES } from "$lib/qrcode/types";
-import { encodeQrCode } from "$lib/qrcode/encoder/encode";
+import { MODULES_SHAPES } from "#lib/qrcode/types.js";
+import { encodeQrCode } from "#lib/qrcode/encoder/encode.js";
 
 import {
 	ensureResvg,
@@ -18,11 +18,11 @@ import {
 	makeMatrix,
 	makeOptions,
 	rasterize,
-} from "$test-helpers/render-svg";
-import { getBoxDarkCoverage, getDarkCoverage } from "$test-helpers/raster-geometry";
+} from "#test-helpers/render-svg.js";
+import { getBoxDarkCoverage, getDarkCoverage } from "#test-helpers/raster-geometry.js";
 
-import { MODULE_SHAPE_BUILDERS } from "./module-shapes";
-import { renderQrCodeSvg } from "./svg";
+import { MODULE_SHAPE_BUILDERS } from "./module-shapes.js";
+import { renderQrCodeSvg } from "./svg.js";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 

@@ -1,102 +1,96 @@
 <!--
 @component
 Live preview of the playground QR code: the rendered code, the encoding it resolved to, the latest error, the download
-link, the share and reset actions, and a log of the component events (newest first, local time).
+link, the share and reset actions, and a log of the component callbacks (newest first, local time).
 
 &nbsp;
 
 Usage:
 ```svelte
-<PreviewCard {qrCodeProps} {shareUrl} on:reset={handleReset} on:enableDownload={handleEnableDownload} />
+<PreviewCard {qrCodeProps} {shareUrl} onEnableDownload={handleEnableDownload} onOptionsReset={handleReset} />
 ```
-
-&nbsp;
-
-@event enableDownload {null} - The visitor asked to turn on `shouldGenerateDownloadUrl`.
-@event reset {null} - The visitor asked to restore every default option.
 -->
 
 <script lang="ts">
-	import type { DownloadUrlGeneratedDetail, QrCodeGeneratedDetail } from "$lib/index";
-	import type { EventLogEntry, LoggedEvent } from "./event-log";
-	import type { PlaygroundQrCodeProps } from "./options";
+	import type { DownloadFileFormat, DownloadUrlGeneratedDetail, QrCodeGeneratedDetail } from "#lib/index.js";
+	import type { EventLogEntry, LoggedEvent } from "./event-log.js";
+	import type { PlaygroundQrCodeProps } from "./options.js";
 
-	import { createEventDispatcher } from "svelte";
+	import { DEFAULT_QR_CODE_PROPS, QRCode } from "#lib/index.js";
 
-	import { QRCode } from "$lib/index";
+	import CopyButton from "#shared/CopyButton.svelte";
+	import { keyboardScrollable } from "#shared/keyboard-scrollable.js";
 
-	import CopyButton from "$shared/CopyButton.svelte";
-	import { keyboardScrollable } from "$shared/keyboard-scrollable";
+	import { prependEventLogEntry } from "./event-log.js";
 
-	import { prependEventLogEntry } from "./event-log";
+	export interface Props {
+		/** Props of the previewed QR code. **Required.** */
+		qrCodeProps: PlaygroundQrCodeProps;
+		/**
+		 * Link restoring the current options; `""` until it is known (in the browser).
+		 * @default ""
+		 */
+		shareUrl?: string;
+		/** Called when the visitor asks to turn on `shouldGenerateDownloadUrl`. */
+		onEnableDownload?: () => void;
+		/** Called when the visitor asks to restore every default option. */
+		onOptionsReset?: () => void;
+	}
 
-	/** Props of the previewed QR code. **Required.** */
-	export let qrCodeProps: PlaygroundQrCodeProps;
+	const { qrCodeProps, shareUrl = "", onEnableDownload, onOptionsReset }: Props = $props();
 
-	/**
-	 * Link restoring the current options; `""` until it is known (in the browser).
-	 * @default ""
-	 */
-	export let shareUrl = "";
+	let downloadFileFormat = $state<DownloadFileFormat>(DEFAULT_QR_CODE_PROPS.downloadUrlFileFormat);
+	let downloadUrl = $state<string>();
+	let encoding = $state<QrCodeGeneratedDetail | undefined>(undefined);
+	let errorMessage = $state("");
+	let eventLog = $state.raw<readonly EventLogEntry[]>([]);
+
+	const EVENT_COUNT_LABEL = $derived(eventLog.length === 1 ? "1 entry" : `${eventLog.length} entries`);
 
 	const QR_CODE_ID = "playground-qr-code";
 
-	const dispatch = createEventDispatcher<{
-		/** The visitor asked to turn on `shouldGenerateDownloadUrl`. */
-		enableDownload: null;
-		/** The visitor asked to restore every default option. */
-		reset: null;
-	}>();
-
-	let download: DownloadUrlGeneratedDetail | undefined;
-	let encoding: QrCodeGeneratedDetail | undefined;
-	let errorMessage = "";
-	let eventLog: readonly EventLogEntry[] = [];
-
 	/**
-	 * Adds an event at the top of the log, stamped with the current time.
-	 * @param event - Event name and its detail as text.
+	 * Adds a callback call at the top of the log, stamped with the current time.
+	 * @param event - Callback name and its argument as text.
 	 */
 	function logEvent(event: LoggedEvent): void {
 		eventLog = prependEventLogEntry(eventLog, event, new Date());
 	}
 
 	/**
-	 * Formats the encoding detail of a generation event.
+	 * Formats the encoding passed to a generation callback.
 	 * @param detail - Resolved encoding.
-	 * @returns The detail as text.
+	 * @returns The encoding as text.
 	 */
 	function formatEncoding(detail: QrCodeGeneratedDetail): string {
 		return `version ${detail.version}, level ${detail.errorCorrectionLevel}, ${detail.mode}`;
 	}
 
-	function handleQrCodeGenerated(event: CustomEvent<QrCodeGeneratedDetail>): void {
-		encoding = event.detail;
+	function handleQrCodeGenerated(detail: QrCodeGeneratedDetail): void {
+		encoding = detail;
 		errorMessage = "";
-		logEvent({ detail: formatEncoding(event.detail), name: "qrCodeGenerated" });
+		logEvent({ detail: formatEncoding(detail), name: "onQrCodeGenerated" });
 	}
 
-	function handleQrCodeRegeneratedWithLogo(event: CustomEvent<QrCodeGeneratedDetail>): void {
-		encoding = event.detail;
+	function handleQrCodeRegeneratedWithLogo(detail: QrCodeGeneratedDetail): void {
+		encoding = detail;
 		errorMessage = "";
-		logEvent({ detail: formatEncoding(event.detail), name: "qrCodeRegeneratedWithLogo" });
+		logEvent({ detail: formatEncoding(detail), name: "onQrCodeRegeneratedWithLogo" });
 	}
 
-	function handleQrCodeGenerationFailed(event: CustomEvent<string>): void {
+	function handleQrCodeGenerationFailed(message: string): void {
 		encoding = undefined;
-		download = undefined;
-		errorMessage = event.detail;
-		logEvent({ detail: event.detail, name: "qrCodeGenerationFailed" });
+		errorMessage = message;
+		logEvent({ detail: message, name: "onQrCodeGenerationFailed" });
 	}
 
-	function handleDownloadUrlGenerated(event: CustomEvent<DownloadUrlGeneratedDetail>): void {
-		download = event.detail;
-		logEvent({ detail: `${event.detail.fileFormat} · ${event.detail.url}`, name: "downloadUrlGenerated" });
+	function handleDownloadUrlGenerated(detail: DownloadUrlGeneratedDetail): void {
+		downloadFileFormat = detail.fileFormat;
+		logEvent({ detail: `${detail.fileFormat} · ${detail.url}`, name: "onDownloadUrlGenerated" });
 	}
 
-	function handleDownloadUrlGenerationFailed(event: CustomEvent<string>): void {
-		download = undefined;
-		logEvent({ detail: event.detail, name: "downloadUrlGenerationFailed" });
+	function handleDownloadUrlGenerationFailed(message: string): void {
+		logEvent({ detail: message, name: "onDownloadUrlGenerationFailed" });
 	}
 
 	function handleClearEventLog(): void {
@@ -104,16 +98,12 @@ Usage:
 	}
 
 	function handleEnableDownload(): void {
-		dispatch("enableDownload");
+		onEnableDownload?.();
 	}
 
 	function handleReset(): void {
-		dispatch("reset");
+		onOptionsReset?.();
 	}
-
-	$: eventCountLabel = eventLog.length === 1 ? "1 entry" : `${eventLog.length} entries`;
-
-	$: if (!qrCodeProps.shouldGenerateDownloadUrl) download = undefined;
 </script>
 
 <section class="preview-card card" aria-labelledby="preview-title">
@@ -135,11 +125,12 @@ Usage:
 			<QRCode
 				id={QR_CODE_ID}
 				{...qrCodeProps}
-				on:downloadUrlGenerated={handleDownloadUrlGenerated}
-				on:downloadUrlGenerationFailed={handleDownloadUrlGenerationFailed}
-				on:qrCodeGenerated={handleQrCodeGenerated}
-				on:qrCodeGenerationFailed={handleQrCodeGenerationFailed}
-				on:qrCodeRegeneratedWithLogo={handleQrCodeRegeneratedWithLogo} />
+				bind:downloadUrl
+				onDownloadUrlGenerated={handleDownloadUrlGenerated}
+				onDownloadUrlGenerationFailed={handleDownloadUrlGenerationFailed}
+				onQrCodeGenerated={handleQrCodeGenerated}
+				onQrCodeGenerationFailed={handleQrCodeGenerationFailed}
+				onQrCodeRegeneratedWithLogo={handleQrCodeRegeneratedWithLogo} />
 		</div>
 	</div>
 
@@ -149,31 +140,33 @@ Usage:
 
 	<div class="preview-actions">
 		{#if !qrCodeProps.shouldGenerateDownloadUrl}
-			<button class="button button-primary" type="button" on:click={handleEnableDownload}>Enable download</button>
-		{:else if download}
-			<a class="button button-primary" href={download.url} download="qr-code.{download.fileFormat}"
-				>Download {download.fileFormat.toUpperCase()}</a>
+			<button class="button button-primary" type="button" onclick={handleEnableDownload}>Enable download</button>
+		{:else if downloadUrl}
+			<a class="button button-primary" href={downloadUrl} download="qr-code.{downloadFileFormat}" rel="external">
+				Download {downloadFileFormat.toUpperCase()}
+			</a>
 		{:else}
 			<button class="button" type="button" disabled>
 				{errorMessage === "" ? "Preparing the download…" : "Download unavailable"}
 			</button>
 		{/if}
 		<CopyButton label="Copy link" text={shareUrl} />
-		<button class="button reset-button" type="button" on:click={handleReset}>Reset</button>
+		<button class="button reset-button" type="button" onclick={handleReset}>Reset</button>
 	</div>
 
 	<div class="event-log">
 		<div class="event-log-header">
 			<h3 id="event-log-title" class="event-log-title">
-				Events <span class="event-log-count">{eventCountLabel}</span>
+				Events <span class="event-log-count">{EVENT_COUNT_LABEL}</span>
 			</h3>
-			<button class="clear-button" type="button" disabled={eventLog.length === 0} on:click={handleClearEventLog}
-				>Clear</button>
+			<button class="clear-button" type="button" disabled={eventLog.length === 0} onclick={handleClearEventLog}>
+				Clear
+			</button>
 		</div>
 		{#if eventLog.length === 0}
 			<p class="event-log-empty">No event yet.</p>
 		{:else}
-			<div use:keyboardScrollable class="event-log-scroll" role="region" aria-labelledby="event-log-title">
+			<div class="event-log-scroll" role="region" {@attach keyboardScrollable} aria-labelledby="event-log-title">
 				<ol class="event-log-list">
 					{#each eventLog as entry (entry.id)}
 						<li class="event-log-entry" class:is-failure={entry.name.endsWith("Failed")}>

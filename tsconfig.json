@@ -1,5 +1,7 @@
 {
-  "extends": "./.svelte-kit/tsconfig.json",
+  // `$app/tsconfig` is written by `svelte-kit sync` (the `prepare` script) into `node_modules/$app/tsconfig.json`; it
+  // sets no `include` / `exclude`, so both are declared here
+  "extends": "$app/tsconfig",
   "compilerOptions": {
     "strict": true,
     "moduleResolution": "bundler",
@@ -9,7 +11,6 @@
       "DOM.Iterable",
       "ESNext"
     ],
-    "target": "ES6", // Given that modern web browsers provide comprehensive support for all ES6 features, opting for ES6 is a prudent decision
     "allowJs": true, // Allow JavaScript files to be compiled
     "checkJs": true, // Check JavaScript files
     "declaration": true, // Generates corresponding .d.ts files
@@ -30,7 +31,9 @@
     "strictNullChecks": true, // Enable strict null checks
     "strictPropertyInitialization": true, // Enable strict checking of property initialization in classes
     "verbatimModuleSyntax": true, // Forces you to use import type and export type
-    "types": ["node", "vitest/globals"] // `vitest/globals` backs `test.globals: true` in vite.config.ts
+    // Replaces the list set by `$app/tsconfig`, so `$app/types` (the generated `./$types` route modules) is repeated;
+    // `vitest/globals` backs `test.globals: true` in vite.config.ts
+    "types": ["$app/types", "node", "vitest/globals"]
   },
   "include": [
     "src/**/*.d.ts",
@@ -40,7 +43,6 @@
     "./.commitlintrc.ts",
     "./.ncurc.js",
     "./eslint.config.ts",
-    "./svelte.config.js",
     "./vite.config.ts"
   ],
   "exclude": [

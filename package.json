@@ -36,7 +36,9 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build && pnpm package",
+    "preview": "vite preview",
     "package": "svelte-kit sync && svelte-package && publint",
+    "prepare": "svelte-kit sync",
     "prepublishOnly": "pnpm package",
     "publish-package": "pnpm publish --access public --tag legacy",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -66,22 +68,30 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
       "svelte": "./dist/index.js"
     }
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*",
+    "#components/*": "./src/components/*",
+    "#playground/*": "./src/components/playground/*",
+    "#shared/*": "./src/components/shared/*",
+    "#test-helpers/*": "./src/test-helpers/*",
+    "#routes/*": "./src/routes/*"
   },
   "files": [
     "dist",
     "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
     "src/lib",
-    "!src/lib/**/*.test.*"
+    "!src/lib/**/*.test.*",
+    "!src/lib/**/*.spec.*"
   ],
   "peerDependencies": {
-    "svelte": "^3.54.0 || ^4.0.0"
+    "svelte": "^5.25.6"
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "import": "./dist/index.js",
   "svelte": "./dist/index.js",
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
@@ -89,12 +99,14 @@
     "@commitlint/types": "^21.3.0",
     "@eslint/js": "^10.0.1",
     "@resvg/resvg-wasm": "^2.6.2",
-    "@sveltejs/adapter-static": "^2.0.3",
-    "@sveltejs/kit": "^1.30.4",
-    "@sveltejs/package": "^2.5.8",
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.5.0",
+    "@sveltejs/load-config": "^0.2.3",
+    "@sveltejs/package": "^3.0.3",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@testing-library/svelte": "^5.4.2",
     "@types/node": "^26.6.11",
-    "@vitest/coverage-v8": "0.34.6",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-perfectionist": "^5.14.0",
@@ -105,13 +117,13 @@
     "jiti": "^2.7.0",
     "jsdom": "^31.0.1",
     "lefthook": "^2.3.1",
-    "lint-staged": "^17.6.3",
+    "lint-staged": "^17.7.0",
     "markdownlint-cli2": "^0.24.2",
     "npm-check-updates": "^23.1.1",
     "postcss": "^8.5.34",
     "postcss-html": "^2.0.1",
     "prettier": "^3.10.2",
-    "prettier-plugin-svelte": "^3.5.2",
+    "prettier-plugin-svelte": "^4.2.0",
     "publint": "^0.3.25",
     "smol-toml": "^1.9.1",
     "stylelint": "^18.2.0",
@@ -120,13 +132,13 @@
     "stylelint-config-standard": "^41.1.0",
     "stylelint-no-unsupported-browser-features": "^8.1.2",
     "stylelint-order": "^9.0.0",
-    "svelte": "^4.2.20",
+    "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "svelte-eslint-parser": "^1.13.0",
-    "typescript": "^5.9.3",
+    "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
-    "vite": "catalog:",
-    "vitest": "0.34.6",
+    "vite": "^8.4.1",
+    "vitest": "5.1.2",
     "zxing-wasm": "^3.1.8"
   },
   "devEngines": {

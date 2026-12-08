@@ -12,18 +12,21 @@ Usage:
 
 <script lang="ts">
 	import CopyButton from "./CopyButton.svelte";
-	import { highlightSvelteCode } from "./highlight-svelte-code";
+	import { highlightSvelteCode } from "./highlight-svelte-code.js";
 
-	/** Source code to display and copy. **Required.** */
-	export let code: string;
+	export interface Props {
+		/** Source code to display and copy. **Required.** */
+		code: string;
+		/**
+		 * File name or caption shown in the title bar.
+		 * @default ""
+		 */
+		title?: string;
+	}
 
-	/**
-	 * File name or caption shown in the title bar.
-	 * @default ""
-	 */
-	export let title = "";
+	const { code, title = "" }: Props = $props();
 
-	$: highlightedCode = highlightSvelteCode(code);
+	const HIGHLIGHTED_CODE = $derived(highlightSvelteCode(code));
 </script>
 
 <div class="code-block">
@@ -33,7 +36,7 @@ Usage:
 	</div>
 	<!-- highlightSvelteCode escapes the code before wrapping its tokens, so the markup is safe to inject -->
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-	<pre class="code-block-content"><code>{@html highlightedCode}</code></pre>
+	<pre class="code-block-content"><code>{@html HIGHLIGHTED_CODE}</code></pre>
 </div>
 
 <style>

@@ -8,21 +8,24 @@ Usage:
 ```svelte
 <PageHeader title="Every shape" eyebrow="Gallery">Scan each code with your phone.</PageHeader>
 ```
-
-&nbsp;
-
-@slot default {} - Introduction paragraph content.
 -->
 
 <script lang="ts">
-	/** Text of the `<h1>`. **Required.** */
-	export let title: string;
+	import type { Snippet } from "svelte";
 
-	/**
-	 * Small label shown above the title.
-	 * @default ""
-	 */
-	export let eyebrow = "";
+	export interface Props {
+		/** Introduction paragraph content; the paragraph is omitted without it. */
+		children?: Snippet;
+		/** Text of the `<h1>`. **Required.** */
+		title: string;
+		/**
+		 * Small label shown above the title.
+		 * @default ""
+		 */
+		eyebrow?: string;
+	}
+
+	const { children, title, eyebrow = "" }: Props = $props();
 </script>
 
 <header class="page-header">
@@ -30,8 +33,8 @@ Usage:
 		<p class="page-eyebrow">{eyebrow}</p>
 	{/if}
 	<h1 class="page-title">{title}</h1>
-	{#if $$slots.default}
-		<p class="page-lead"><slot></slot></p>
+	{#if children}
+		<p class="page-lead">{@render children()}</p>
 	{/if}
 </header>
 

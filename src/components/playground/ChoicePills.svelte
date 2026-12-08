@@ -14,18 +14,21 @@ Usage:
 ```
 -->
 
+<script lang="ts" module>
+	export interface Props<T extends string> {
+		/** Options, in display order. **Required.** */
+		choices: readonly { label: string; value: T }[];
+		/** Visible group label. **Required.** */
+		label: string;
+		/** `name` shared by the radios; unique per page. **Required.** */
+		name: string;
+		/** Selected value (bindable). **Required.** */
+		value: T;
+	}
+</script>
+
 <script lang="ts" generics="T extends string">
-	/** Options, in display order. **Required.** */
-	export let choices: readonly { label: string; value: T }[];
-
-	/** Visible group label. **Required.** */
-	export let label: string;
-
-	/** `name` shared by the radios; unique per page. **Required.** */
-	export let name: string;
-
-	/** Selected value (bindable). **Required.** */
-	export let value: T;
+	let { choices, label, name, value = $bindable() }: Props<T> = $props();
 </script>
 
 <div class="field">

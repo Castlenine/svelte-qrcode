@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { createDeferred, createLogoResponse, stubFetch } from "$test-helpers/browser-stubs";
+import { createDeferred, createLogoResponse, stubFetch } from "#test-helpers/browser-stubs.js";
 
-import { fetchLogoDataUrl } from "./fetch-logo";
+import { fetchLogoDataUrl } from "./fetch-logo.js";
 
 // ─── Fixtures ───────────────────────────────────────────────────────────────────
 

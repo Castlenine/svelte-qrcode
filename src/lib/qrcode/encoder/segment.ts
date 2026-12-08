@@ -1,8 +1,8 @@
-import type { EncodingMode } from "$lib/qrcode/types";
+import type { EncodingMode } from "#lib/qrcode/types.js";
 
-import { assertInvariant } from "$lib/qrcode/invariant";
+import { assertInvariant } from "#lib/qrcode/invariant.js";
 
-import { isValidVersion } from "./tables";
+import { isValidVersion } from "./tables.js";
 
 // ─── Modes ──────────────────────────────────────────────────────────────────────
 

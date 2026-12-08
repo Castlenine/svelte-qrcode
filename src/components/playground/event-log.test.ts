@@ -1,11 +1,11 @@
-import type { EventLogEntry, LoggedEvent } from "./event-log";
+import type { EventLogEntry, LoggedEvent } from "./event-log.js";
 
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { formatEventTime, MAX_EVENT_LOG_ENTRIES, prependEventLogEntry } from "./event-log";
+import { formatEventTime, MAX_EVENT_LOG_ENTRIES, prependEventLogEntry } from "./event-log.js";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 

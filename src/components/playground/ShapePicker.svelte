@@ -10,28 +10,30 @@ Usage:
 ```
 -->
 
+<script lang="ts" module>
+	import type { ShapeTile } from "./shape-tiles.js";
+
+	export interface Props<T extends string> {
+		/** Visible group label. **Required.** */
+		label: string;
+		/** `name` shared by the radios; unique per page. **Required.** */
+		name: string;
+		/** Tiles, in display order. **Required.** */
+		tiles: readonly ShapeTile<T>[];
+		/** Selected value (bindable). **Required.** */
+		value: T;
+		/**
+		 * Part of the code each tile zooms on: the data modules (`center`) or the top-left eye (`corner`).
+		 * @default "corner"
+		 */
+		focus?: "center" | "corner";
+	}
+</script>
+
 <script lang="ts" generics="T extends string">
-	import type { ShapeTile } from "./shape-tiles";
+	import { QRCode } from "#lib/index.js";
 
-	import { QRCode } from "$lib/index";
-
-	/** Visible group label. **Required.** */
-	export let label: string;
-
-	/** `name` shared by the radios; unique per page. **Required.** */
-	export let name: string;
-
-	/** Tiles, in display order. **Required.** */
-	export let tiles: readonly ShapeTile<T>[];
-
-	/** Selected value (bindable). **Required.** */
-	export let value: T;
-
-	/**
-	 * Part of the code each tile zooms on: the data modules (`center`) or the top-left eye (`corner`).
-	 * @default "corner"
-	 */
-	export let focus: "center" | "corner" = "corner";
+	let { label, name, tiles, value = $bindable(), focus = "corner" }: Props<T> = $props();
 
 	const TILE_DATA = "https://castlenine.io";
 	const TILE_SIZE = 200;

@@ -1,8 +1,8 @@
-import type { PlaygroundQrCodeProps } from "./options";
+import type { PackageVersion, PlaygroundQrCodeProps } from "./options.js";
 
-import { DEFAULT_QR_CODE_PROPS } from "$lib/index";
+import { DEFAULT_QR_CODE_PROPS } from "#lib/index.js";
 
-import { PACKAGE_NAME } from "$shared/sample-values";
+import { PACKAGE_NAME } from "#shared/sample-values.js";
 
 type PropName = keyof PlaygroundQrCodeProps;
 
@@ -126,12 +126,34 @@ function isChangedProp(name: PropName, props: PlaygroundQrCodeProps): boolean {
 }
 
 /**
- * Builds a ready-to-paste Svelte 4 snippet rendering `props`, listing only the non-default props. A `logoInBase64`
- * data URL is abbreviated into a constant, and download URL handling is added when `shouldGenerateDownloadUrl` is on.
+ * Builds the download URL handling of the snippet: Svelte 3 / 4 syntax for v3, Svelte 5 runes for v4.
+ * @param version - Package version the snippet targets.
+ * @returns The script lines, without a leading blank line, and the last `<QRCode>` attribute.
+ */
+function buildDownloadUrlHandling(version: PackageVersion): { attribute: string; scriptLines: readonly string[] } {
+	if (version === "v4") return { attribute: "bind:downloadUrl", scriptLines: ['\tlet downloadUrl = $state("");'] };
+
+	return {
+		attribute: "on:downloadUrlGenerated={handleDownloadUrlGenerated}",
+		scriptLines: [
+			'\tlet downloadUrl = "";',
+			"",
+			"\tfunction handleDownloadUrlGenerated(event) {",
+			"\t\tdownloadUrl = event.detail.url;",
+			"\t}",
+		],
+	};
+}
+
+/**
+ * Builds a ready-to-paste Svelte snippet rendering `props`, listing only the non-default props: Svelte 3 / 4 syntax for
+ * the v3 package, Svelte 5 runes for v4. A `logoInBase64` data URL is abbreviated into a constant, and download URL
+ * handling is added when `shouldGenerateDownloadUrl` is on (an event handler for v3, `bind:downloadUrl` for v4).
  * @param props - QRCode props.
+ * @param version - Package version the snippet targets.
  * @returns The snippet.
  */
-function buildCodeExample(props: PlaygroundQrCodeProps): string {
+function buildCodeExample(props: PlaygroundQrCodeProps, version: PackageVersion): string {
 	const HAS_BASE64_LOGO = isChangedProp("logoInBase64", props);
 	const ATTRIBUTES = PROP_ORDER.filter((name) => name === "data" || isChangedProp(name, props)).map((name) =>
 		name === "logoInBase64" ? "logoInBase64={LOGO_IN_BASE64}" : formatAttribute(name, props[name]),
@@ -148,15 +170,10 @@ function buildCodeExample(props: PlaygroundQrCodeProps): string {
 	}
 
 	if (props.shouldGenerateDownloadUrl) {
-		ATTRIBUTES.push("on:downloadUrlGenerated={handleDownloadUrlGenerated}");
-		SCRIPT_LINES.push(
-			"",
-			'\tlet downloadUrl = "";',
-			"",
-			"\tfunction handleDownloadUrlGenerated(event) {",
-			"\t\tdownloadUrl = event.detail.url;",
-			"\t}",
-		);
+		const DOWNLOAD_URL_HANDLING = buildDownloadUrlHandling(version);
+
+		ATTRIBUTES.push(DOWNLOAD_URL_HANDLING.attribute);
+		SCRIPT_LINES.push("", ...DOWNLOAD_URL_HANDLING.scriptLines);
 	}
 
 	MARKUP_LINES.push(

@@ -1,12 +1,12 @@
-import type { AnchorPosition, AnchorsInnerShape, AnchorsOuterShape } from "$lib/qrcode/types";
-import type { Frame } from "./path";
-import type { RadialRun } from "$test-helpers/raster-geometry";
-import type { Raster } from "$test-helpers/render-svg";
+import type { AnchorPosition, AnchorsInnerShape, AnchorsOuterShape } from "#lib/qrcode/types.js";
+import type { Frame } from "./path.js";
+import type { RadialRun } from "#test-helpers/raster-geometry.js";
+import type { Raster } from "#test-helpers/render-svg.js";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { ANCHOR_POSITIONS, ANCHORS_INNER_SHAPES, ANCHORS_OUTER_SHAPES } from "$lib/qrcode/types";
-import { encodeQrCode } from "$lib/qrcode/encoder/encode";
+import { ANCHOR_POSITIONS, ANCHORS_INNER_SHAPES, ANCHORS_OUTER_SHAPES } from "#lib/qrcode/types.js";
+import { encodeQrCode } from "#lib/qrcode/encoder/encode.js";
 
 import {
 	ensureResvg,
@@ -19,11 +19,11 @@ import {
 	makeMatrix,
 	makeOptions,
 	rasterize,
-} from "$test-helpers/render-svg";
-import { getBlueCoverage, getDarkCoverage, getRadialRuns, getRedCoverage } from "$test-helpers/raster-geometry";
+} from "#test-helpers/render-svg.js";
+import { getBlueCoverage, getDarkCoverage, getRadialRuns, getRedCoverage } from "#test-helpers/raster-geometry.js";
 
-import { getAnchorShapeWarnings, getInnerShapeBuilder } from "./anchor-shapes";
-import { renderQrCodeSvg } from "./svg";
+import { getAnchorShapeWarnings, getInnerShapeBuilder } from "./anchor-shapes.js";
+import { renderQrCodeSvg } from "./svg.js";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 

@@ -11,20 +11,22 @@ Usage:
 -->
 
 <script lang="ts">
-	/** `id` of the color input, referenced by its label. **Required.** */
-	export let id: string;
+	export interface Props {
+		/** `id` of the color input, referenced by its label. **Required.** */
+		id: string;
+		/** Visible label. **Required.** */
+		label: string;
+		/** Current `#rrggbb` color (bindable). **Required.** */
+		value: string;
+	}
 
-	/** Visible label. **Required.** */
-	export let label: string;
-
-	/** Current `#rrggbb` color (bindable). **Required.** */
-	export let value: string;
+	let { id, label, value = $bindable() }: Props = $props();
 </script>
 
 <div class="field">
 	<label for={id} class="field-label">{label}</label>
 	<div class="color-control">
-		<input {id} class="color-input" type="color" bind:value />
+		<input {id} class="color-input" type="color" defaultValue={value} bind:value />
 		<span class="color-hex" aria-hidden="true">{value}</span>
 	</div>
 </div>

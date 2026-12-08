@@ -9,18 +9,18 @@ import type {
 	ModulesShape,
 	Shape,
 	TypeNumber,
-} from "./types";
-import type { AnchorFills, Fill, RenderLogo, RenderOptions } from "./render/svg";
+} from "./types.js";
+import type { AnchorFills, Fill, RenderLogo, RenderOptions, SvgRootAttributes } from "./render/svg.js";
 
-import { SHAPES } from "./types";
-import { assertInvariant } from "./invariant";
-import { encodeQrCode } from "./encoder/encode";
-import { renderQrCodeSvg } from "./render/svg";
+import { SHAPES } from "./types.js";
+import { assertInvariant } from "./invariant.js";
+import { encodeQrCode } from "./encoder/encode.js";
+import { renderQrCodeSvg } from "./render/svg.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 
 /** Every prop of the `QRCode` component that affects the rendered SVG, exactly as the consumer passed it. */
-interface QrCodeProps {
+interface BuildProps {
 	anchorsColors: AnchorsColors | undefined;
 	anchorsInnerColor: string | undefined;
 	anchorsInnerShape: AnchorsInnerShape | undefined;
@@ -61,6 +61,10 @@ interface QrCodeProps {
 }
 
 interface BuildSuccess {
+	/** Attributes of the root `<svg>` of `svg`, as plain (unescaped) values. */
+	attributes: SvgRootAttributes;
+	/** Markup inside the root `<svg>` of `svg`; every consumer string in it is escaped. */
+	content: string;
 	/** Fixed-size SVG (explicit `width`/`height`) to rasterize for downloads; `undefined` unless `shouldGenerateDownloadUrl`. */
 	downloadSvg: string | undefined;
 	/** Level actually used: the prop, else `H` when a logo is set, else `M`. */
@@ -81,7 +85,7 @@ interface BuildSuccess {
 }
 
 interface BuildFailure {
-	/** Readable reason, suitable for the `qrCodeGenerationFailed` event. */
+	/** Readable reason, suitable for the `onQrCodeGenerationFailed` callback. */
 	errorMessage: string;
 	isSuccess: false;
 }
@@ -129,7 +133,7 @@ function validateNonNegativeNumber(value: unknown, label: string): void {
  * @param props - Component props.
  * @throws {Error} When `shape` is unknown or a size prop is invalid.
  */
-function validateProps(props: QrCodeProps): void {
+function validateProps(props: BuildProps): void {
 	if (!isShape(props.shape)) {
 		throw new Error(`Unknown shape "${String(props.shape)}": expected one of ${SHAPES.join(", ")}`);
 	}
@@ -184,7 +188,7 @@ function resolveAnchorFills(options: {
  * @param foregroundFill - Gradient or modules color.
  * @returns Fills per anchor position.
  */
-function resolveAnchorsFills(props: QrCodeProps, foregroundFill: Fill): RenderOptions["anchorsFills"] {
+function resolveAnchorsFills(props: BuildProps, foregroundFill: Fill): RenderOptions["anchorsFills"] {
 	const { anchorsColors, anchorsInnerColor, anchorsOuterColor } = props;
 
 	return {
@@ -215,7 +219,7 @@ function resolveAnchorsFills(props: QrCodeProps, foregroundFill: Fill): RenderOp
  * @param fetchedLogoDataUrl - Data URL loaded from `logoPath`, or `""`.
  * @returns The logo, or `undefined` when neither `logoInBase64` nor a fetched logo is available.
  */
-function resolveLogo(props: QrCodeProps, fetchedLogoDataUrl: string): RenderLogo | undefined {
+function resolveLogo(props: BuildProps, fetchedLogoDataUrl: string): RenderLogo | undefined {
 	// `||`, not `??`: an empty string means "no logo" / "same as the QR code background"
 	const DATA_URL = props.logoInBase64 || fetchedLogoDataUrl;
 
@@ -239,7 +243,7 @@ function resolveLogo(props: QrCodeProps, fetchedLogoDataUrl: string): RenderLogo
  * @param svg - Displayed SVG.
  * @returns Fixed-size SVG, or `undefined` when `shouldGenerateDownloadUrl` is off.
  */
-function resolveDownloadSvg(props: QrCodeProps, renderOptions: RenderOptions, svg: string): string | undefined {
+function resolveDownloadSvg(props: BuildProps, renderOptions: RenderOptions, svg: string): string | undefined {
 	if (props.shouldGenerateDownloadUrl !== true) return undefined;
 
 	if (!renderOptions.isResponsive) return svg;
@@ -254,7 +258,7 @@ function resolveDownloadSvg(props: QrCodeProps, renderOptions: RenderOptions, sv
  * @returns Successful build.
  * @throws {Error} On any invalid prop or when the data does not fit (encoder and renderer messages).
  */
-function buildOrThrow(props: QrCodeProps, fetchedLogoDataUrl: string): BuildSuccess {
+function buildOrThrow(props: BuildProps, fetchedLogoDataUrl: string): BuildSuccess {
 	validateProps(props);
 
 	// Based on the props, not on the loaded logo, so the version does not change when a fetched logo arrives
@@ -293,12 +297,14 @@ function buildOrThrow(props: QrCodeProps, fetchedLogoDataUrl: string): BuildSucc
 		width: props.width ?? props.size,
 	};
 
-	const { svg, warnings } = renderQrCodeSvg(RENDER_OPTIONS);
+	const { attributes, content, svg, warnings } = renderQrCodeSvg(RENDER_OPTIONS);
 
 	assertInvariant(MATRIX.errorCorrectionLevel === ERROR_CORRECTION_LEVEL, "matrix must use the resolved level");
 	assertInvariant(svg.startsWith("<svg"), "renderer must return SVG markup");
 
 	return {
+		attributes,
+		content,
 		downloadSvg: resolveDownloadSvg(props, RENDER_OPTIONS, svg),
 		errorCorrectionLevel: ERROR_CORRECTION_LEVEL,
 		height: RENDER_OPTIONS.height,
@@ -321,7 +327,7 @@ function buildOrThrow(props: QrCodeProps, fetchedLogoDataUrl: string): BuildSucc
  * over it.
  * @returns The SVG markup and its metadata, or the failure message.
  */
-function buildQrCode(props: QrCodeProps, fetchedLogoDataUrl: string): BuildResult {
+function buildQrCode(props: BuildProps, fetchedLogoDataUrl: string): BuildResult {
 	try {
 		return buildOrThrow(props, fetchedLogoDataUrl);
 	} catch (error) {
@@ -329,6 +335,6 @@ function buildQrCode(props: QrCodeProps, fetchedLogoDataUrl: string): BuildResul
 	}
 }
 
-export type { BuildFailure, BuildResult, BuildSuccess, QrCodeProps };
+export type { BuildFailure, BuildProps, BuildResult, BuildSuccess };
 
 export { buildQrCode };

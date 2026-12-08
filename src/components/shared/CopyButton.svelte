@@ -14,18 +14,22 @@ Usage:
 <script lang="ts">
 	import { onDestroy } from "svelte";
 
-	/** Text written to the clipboard. **Required.** */
-	export let text: string;
+	export interface Props {
+		/** Text written to the clipboard. **Required.** */
+		text: string;
+		/**
+		 * Visible label of the button at rest.
+		 * @default "Copy"
+		 */
+		label?: string;
+	}
 
-	/**
-	 * Visible label of the button at rest.
-	 * @default "Copy"
-	 */
-	export let label = "Copy";
+	const { text, label = "Copy" }: Props = $props();
+
+	let feedback = $state("");
 
 	const FEEDBACK_DURATION_IN_MS = 2000;
 
-	let feedback = "";
 	let feedbackTimer: ReturnType<typeof setTimeout> | undefined;
 
 	/**
@@ -59,7 +63,7 @@ Usage:
 	});
 </script>
 
-<button class="copy-button" type="button" aria-live="polite" on:click={handleCopy}>
+<button class="copy-button" type="button" aria-live="polite" onclick={handleCopy}>
 	{feedback === "" ? label : feedback}
 </button>
 

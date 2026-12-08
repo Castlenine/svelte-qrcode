@@ -1,8 +1,13 @@
-import type { ErrorCorrectionLevel } from "$lib/qrcode/types";
+import type { ErrorCorrectionLevel } from "#lib/qrcode/types.js";
 
-import { assertInvariant } from "$lib/qrcode/invariant";
+import { assertInvariant } from "#lib/qrcode/invariant.js";
 
-import { FORMAT_INFO_LEVEL_BITS, getAlignmentPatternPositions, getTotalCodewordCount, isValidVersion } from "./tables";
+import {
+	FORMAT_INFO_LEVEL_BITS,
+	getAlignmentPatternPositions,
+	getTotalCodewordCount,
+	isValidVersion,
+} from "./tables.js";
 
 // ─── Grid ───────────────────────────────────────────────────────────────────────
 

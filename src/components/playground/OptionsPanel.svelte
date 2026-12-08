@@ -11,9 +11,9 @@ Usage:
 -->
 
 <script lang="ts">
-	import type { DataPreset, PlaygroundOptions } from "./options";
+	import type { DataPreset, PlaygroundOptions } from "./options.js";
 
-	import { DOWNLOAD_FILE_FORMATS } from "$lib/index";
+	import { DOWNLOAD_FILE_FORMATS } from "#lib/index.js";
 
 	import {
 		ANCHORS_INNER_SHAPE_TILES,
@@ -21,7 +21,7 @@ Usage:
 		createInheritTile,
 		MODULES_SHAPE_TILES,
 		SHAPE_TILES,
-	} from "./shape-tiles";
+	} from "./shape-tiles.js";
 	import {
 		ANCHOR_KEYS,
 		ANCHOR_LABELS,
@@ -29,7 +29,7 @@ Usage:
 		MAX_DATA_LENGTH,
 		MAX_TITLE_LENGTH,
 		NUMBER_RANGES,
-	} from "./options";
+	} from "./options.js";
 	import ChoicePills from "./ChoicePills.svelte";
 	import ColorField from "./ColorField.svelte";
 	import GradientFields from "./GradientFields.svelte";
@@ -39,8 +39,15 @@ Usage:
 	import ShapePicker from "./ShapePicker.svelte";
 	import ToggleField from "./ToggleField.svelte";
 
-	/** Playground options (bindable). **Required.** */
-	export let options: PlaygroundOptions;
+	export interface Props {
+		/** Playground options (bindable). **Required.** */
+		options: PlaygroundOptions;
+	}
+
+	let { options = $bindable() }: Props = $props();
+
+	const HAS_LOGO = $derived(options.logoSource !== "none");
+	const INHERIT_TILE = $derived(createInheritTile(options.shape));
 
 	const ERROR_CORRECTION_CHOICES = [
 		{ label: "Auto", value: "auto" },
@@ -62,9 +69,6 @@ Usage:
 	function applyPreset(preset: DataPreset): void {
 		options.data = preset.data;
 	}
-
-	$: hasLogo = options.logoSource !== "none";
-	$: inheritTile = createInheritTile(options.shape);
 </script>
 
 <div class="options-panel">
@@ -90,7 +94,9 @@ Usage:
 						class="preset-button"
 						type="button"
 						aria-pressed={options.data === preset.data}
-						on:click={() => applyPreset(preset)}>{preset.label}</button>
+						onclick={() => applyPreset(preset)}>
+						{preset.label}
+					</button>
 				{/each}
 			</div>
 		</div>
@@ -137,17 +143,17 @@ Usage:
 			bind:value={options.modulesShape}
 			focus="center"
 			label="Modules"
-			tiles={[inheritTile, ...MODULES_SHAPE_TILES]} />
+			tiles={[INHERIT_TILE, ...MODULES_SHAPE_TILES]} />
 		<ShapePicker
 			name="option-anchors-outer-shape"
 			bind:value={options.anchorsOuterShape}
 			label="Eye frame (anchors outer)"
-			tiles={[inheritTile, ...ANCHORS_OUTER_SHAPE_TILES]} />
+			tiles={[INHERIT_TILE, ...ANCHORS_OUTER_SHAPE_TILES]} />
 		<ShapePicker
 			name="option-anchors-inner-shape"
 			bind:value={options.anchorsInnerShape}
 			label="Eye ball (anchors inner)"
-			tiles={[inheritTile, ...ANCHORS_INNER_SHAPE_TILES]} />
+			tiles={[INHERIT_TILE, ...ANCHORS_INNER_SHAPE_TILES]} />
 	</OptionGroup>
 
 	<OptionGroup title="Colors" summary="Foreground, background, overrides, gradients" isOpen>
@@ -190,13 +196,13 @@ Usage:
 			label="Logo size"
 			range={NUMBER_RANGES.logoSize}
 			unit="%"
-			isDisabled={!hasLogo} />
+			isDisabled={!HAS_LOGO} />
 		<RangeField
 			id="option-logo-padding"
 			bind:value={options.logoPadding}
 			label="Logo padding"
 			range={NUMBER_RANGES.logoPadding}
-			isDisabled={!hasLogo} />
+			isDisabled={!HAS_LOGO} />
 		<OptionalColorField
 			bind:setting={options.logoBackgroundColor}
 			hint="Off: uses the background color"
@@ -205,7 +211,7 @@ Usage:
 			bind:isChecked={options.shouldRemoveModulesBehindLogo}
 			hint="Off: the modules stay under the logo (may not scan)"
 			label="Remove the modules behind the logo"
-			isDisabled={!hasLogo} />
+			isDisabled={!HAS_LOGO} />
 		<ToggleField
 			bind:isChecked={options.shouldWaitForLogo}
 			hint="Static file only: hides the code until the logo loads"
@@ -231,7 +237,7 @@ Usage:
 	<OptionGroup title="Download" summary="PNG, JPG, WebP or SVG file">
 		<ToggleField
 			bind:isChecked={options.shouldGenerateDownloadUrl}
-			hint="Dispatches a blob: URL with downloadUrlGenerated"
+			hint="Exposes a blob: URL through bind:downloadUrl"
 			label="Generate a download URL" />
 		<div class="field">
 			<label for="option-download-format" class="field-label">File format</label>

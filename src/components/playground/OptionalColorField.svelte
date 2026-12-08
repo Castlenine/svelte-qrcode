@@ -11,28 +11,35 @@ Usage:
 -->
 
 <script lang="ts">
-	import type { OptionalColor } from "./options";
+	import type { OptionalColor } from "./options.js";
 
 	import ToggleField from "./ToggleField.svelte";
 
-	/** Visible label of the switch. **Required.** */
-	export let label: string;
+	export interface Props {
+		/** Visible label of the switch. **Required.** */
+		label: string;
+		/** Switch state and color (bindable). **Required.** */
+		setting: OptionalColor;
+		/**
+		 * Short explanation shown under the label.
+		 * @default ""
+		 */
+		hint?: string;
+	}
 
-	/** Switch state and color (bindable). **Required.** */
-	export let setting: OptionalColor;
-
-	/**
-	 * Short explanation shown under the label.
-	 * @default ""
-	 */
-	export let hint = "";
+	let { label, setting = $bindable(), hint = "" }: Props = $props();
 </script>
 
 <div class="optional-color">
 	<ToggleField bind:isChecked={setting.isEnabled} {hint} {label} />
 	<label class="color-control" class:is-disabled={!setting.isEnabled}>
 		<span class="visually-hidden">{label}</span>
-		<input class="color-input" type="color" disabled={!setting.isEnabled} bind:value={setting.value} />
+		<input
+			class="color-input"
+			type="color"
+			disabled={!setting.isEnabled}
+			defaultValue={setting.value}
+			bind:value={setting.value} />
 		<span class="color-hex">{setting.value}</span>
 	</label>
 </div>

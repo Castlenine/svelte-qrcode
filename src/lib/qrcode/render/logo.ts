@@ -1,10 +1,10 @@
-import type { ErrorCorrectionLevel } from "$lib/qrcode/types";
+import type { ErrorCorrectionLevel } from "#lib/qrcode/types.js";
 
-import { assertInvariant } from "$lib/qrcode/invariant";
-import { isFinderPatternModule } from "$lib/qrcode/encoder/encode";
+import { assertInvariant } from "#lib/qrcode/invariant.js";
+import { isFinderPatternModule } from "#lib/qrcode/encoder/encode.js";
 
-import { escapeXml } from "./escape";
-import { formatNumber } from "./path";
+import { escapeXml } from "./escape.js";
+import { formatNumber } from "./path.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 
