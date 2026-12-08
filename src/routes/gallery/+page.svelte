@@ -265,8 +265,14 @@ props. An index at the top links to every section.
 		<SampleCard caption="errorCorrectionLevel=&quot;H&quot;">
 			<QRCode data={BITCOIN_ADDRESS} errorCorrectionLevel="H" />
 		</SampleCard>
-		<SampleCard caption="errorCorrectionLevel=&quot;H&quot;, typeNumber 4">
-			<QRCode data={BITCOIN_ADDRESS} errorCorrectionLevel="H" typeNumber={4} />
+		<SampleCard
+			caption="errorCorrectionLevel=&quot;H&quot;, typeNumber 4"
+			note="Fails by design: the data needs version 6 at level H.">
+			<QRCode data={BITCOIN_ADDRESS} errorCorrectionLevel="H" typeNumber={4}>
+				{#snippet failed(message)}
+					<span class="sample-failure">{message}</span>
+				{/snippet}
+			</QRCode>
 		</SampleCard>
 	</div>
 </section>
@@ -400,7 +406,9 @@ props. An index at the top links to every section.
 		<SampleCard caption="decimal logoSize 22.1">
 			<QRCode data={SAMPLE_DATA} logoBackgroundColor="#090" logoPath={LIGHTNING_LOGO_PATH} logoSize={22.1} />
 		</SampleCard>
-		<SampleCard caption="logoWidth 20, logoHeight 30">
+		<SampleCard
+			caption="logoWidth 20, logoHeight 30"
+			note="May not scan: the logo covers more than 15% of the modules.">
 			<QRCode
 				data={SAMPLE_DATA}
 				logoBackgroundColor="#090"
@@ -408,7 +416,9 @@ props. An index at the top links to every section.
 				logoPath={LIGHTNING_LOGO_PATH}
 				logoWidth={20} />
 		</SampleCard>
-		<SampleCard caption="logoWidth 20, logoHeight 30, width 256, height 200">
+		<SampleCard
+			caption="logoWidth 20, logoHeight 30, width 256, height 200"
+			note="May not scan: the logo covers more than 15% of the modules.">
 			<QRCode
 				width={256}
 				height={200}
@@ -421,7 +431,9 @@ props. An index at the top links to every section.
 		<SampleCard caption="transparent logoBackgroundColor">
 			<QRCode data={SAMPLE_DATA} logoBackgroundColor="transparent" logoPath={LIGHTNING_LOGO_PATH} logoSize={20} />
 		</SampleCard>
-		<SampleCard caption="shouldRemoveModulesBehindLogo false" note="May not scan: the modules stay under the logo.">
+		<SampleCard
+			caption="shouldRemoveModulesBehindLogo false"
+			note="May not scan: the modules stay under the logo, which covers more than 15% of them.">
 			<QRCode data={SAMPLE_DATA} logoPath={LIGHTNING_LOGO_PATH} logoSize={25} shouldRemoveModulesBehindLogo={false} />
 		</SampleCard>
 		<SampleCard caption="png"><QRCode data={SAMPLE_DATA} logoPath="/logo/lightning.png" /></SampleCard>
@@ -455,7 +467,7 @@ props. An index at the top links to every section.
 				logoBackgroundColor="#090"
 				logoPath="https://upload.wikimedia.org/wikipedia/commons/a/a8/Lightning_bolt_simple.png" />
 		</SampleCard>
-		<SampleCard caption="incorrect path (no logo)">
+		<SampleCard caption="incorrect path (no logo)" note="Logs a 404 and a warning in the console by design.">
 			<QRCode data={SAMPLE_DATA} logoPath="/logo/lightning/image.png" />
 		</SampleCard>
 	</div>
@@ -621,6 +633,14 @@ props. An index at the top links to every section.
 		display: grid;
 		height: 100%;
 		color: var(--color-text-muted);
+		font-size: 0.875rem;
+		place-items: center;
+	}
+
+	.sample-failure {
+		display: grid;
+		height: 100%;
+		color: var(--color-danger);
 		font-size: 0.875rem;
 		place-items: center;
 	}
