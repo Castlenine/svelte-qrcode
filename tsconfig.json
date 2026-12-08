@@ -9,7 +9,7 @@
       "DOM.Iterable",
       "ESNext"
     ],
-    "target": "ES6", // Given that modern web browsers provide comprehensive support for all ES6 features, opting for ES6 is a prudent decision
+    "target": "ES2020", // `svelte-package` compiles `dist/*.js` for this target; ES2020 (`?.`, `??`) is what the shipped `.svelte` files and the Svelte 4 runtime already require
     "allowJs": true, // Allow JavaScript files to be compiled
     "checkJs": true, // Check JavaScript files
     "declaration": true, // Generates corresponding .d.ts files
