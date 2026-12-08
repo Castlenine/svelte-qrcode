@@ -1,0 +1,178 @@
+# Contributing to `@castlenine/svelte-qrcode`
+
+Thank you for your interest in contributing!
+
+Whether you are reporting a bug, suggesting a feature, or submitting a pull request, your help is appreciated.
+
+## Prerequisites
+
+| Requirement | Version | Notes |
+| - | - | - |
+| [Node.js](https://nodejs.org/) | v24.15+ or v26+ | Enforced by `devEngines` in `package.json` (`.nvmrc` pins the exact version for `nvm use`); consumers of the published component only need `svelte ^3.54.0 \|\| ^4.0.0` |
+| [pnpm](https://pnpm.io/) | 11.0.0+ | Enforced by `devEngines` in `package.json` — install it yourself, it is not auto-downloaded; use `pnpm install`, never `npm install` or `yarn install` |
+
+`pnpm-workspace.yaml` sets `engineStrict: true` and `minimumReleaseAge: 2880`, so a newly published dependency version cannot be installed until it is two days old.
+
+## Getting Started
+
+1. [Fork](https://github.com/Castlenine/svelte-qrcode/fork) the repository.
+2. Clone your fork locally:
+
+   ```shell
+   git clone https://github.com/<your-username>/svelte-qrcode.git
+   cd svelte-qrcode
+   ```
+
+3. Install dependencies:
+
+   ```shell
+   pnpm install
+   ```
+
+   `pnpm install` generates the SvelteKit types and installs the git hooks — no extra step required. Two dependency install scripts do it, both allowed through `allowBuilds` in `pnpm-workspace.yaml`: `@sveltejs/kit`'s `postinstall` runs `svelte-kit sync`, and `lefthook`'s `postinstall` runs `lefthook install` (skipped when `CI` is set). Both are excluded from pnpm's side-effects cache, so they run in every clone. If the hooks are missing, run `pnpm exec lefthook install`; if `.svelte-kit/` is missing, run `pnpm exec svelte-kit sync`.
+
+4. Run the type check, tests, and build to verify your setup:
+
+   ```shell
+   pnpm check
+   pnpm test
+   pnpm build
+   ```
+
+5. Start the demo to see the component in action:
+
+   ```shell
+   pnpm dev
+   ```
+
+## Project Layout
+
+The published package is built from `src/lib/` into `dist/`:
+
+| Path | Contents |
+| - | - |
+| `src/lib/index.ts` | Package entry; default-exports the component |
+| `src/lib/qrcode/QRCode.svelte` | The component |
+| `src/lib/qrcode/build.ts` | Turns the props into an encoded QR Code and its rendered SVG |
+| `src/lib/qrcode/encoder/` | QR encoder: segments and modes, Reed-Solomon error correction, GF(256) arithmetic, matrix and masks |
+| `src/lib/qrcode/render/` | SVG renderer: escaping, module and anchor shapes, gradients, logo |
+| `src/lib/qrcode/download.ts`, `fetch-logo.ts`, `defaults.ts`, `types.ts` | Download helper, logo fetching, default prop values, public types |
+
+The demo is never published: `src/routes/` holds the playground (`/`) and `/gallery` (every shape plus the sample codes), with shared demo components in `src/components/`. Test helpers live in `src/test-helpers/`.
+
+Code under `src/` never imports with `../`: use SvelteKit's `$lib` or one of the aliases defined in `svelte.config.js` — `$components`, `$playground`, `$shared`, `$test-helpers`, `$routes` — and keep same-folder imports relative (`./`). Inside `src/lib/`, only `$lib` is allowed (plus `$test-helpers` in test files); ESLint enforces it.
+
+The component is written in **Svelte 4** syntax (`export let` props, `$:` reactive statements, slots, `createEventDispatcher`). Because `dist/` ships `.svelte` source that each consumer compiles with their own Svelte version, contributions must stay valid across the whole `svelte ^3.54.0 || ^4.0.0` peer range — no runes, snippets, or other Svelte 5-only APIs. v4, written for Svelte 5, lives on `master` / `development`.
+
+If your change alters the published props or the component's behavior, update the [README](README.md) (and the `readme/*.svg` samples when the rendered output changes) and add an entry to the [CHANGELOG](CHANGELOG.md) in the same pull request.
+
+## Development Workflow
+
+1. Create a branch from the development branch of the release line you target:
+
+   | Base branch      | Use for                         |
+   | ---------------- | ------------------------------- |
+   | `development`    | v4, current version (Svelte 5)  |
+   | `v3/development` | v3, legacy support (Svelte 3/4) |
+
+2. Make your changes, adding or updating tests as needed:
+   - `pnpm test` runs Vitest once. Tests are colocated with the source:
+     - `*.test.ts` run in Node: encoder test vectors and capacities, renderer geometry, and scannability checks that rasterize the SVG with resvg and decode it with ZXing.
+     - `*.svelte.test.ts` run in jsdom with `@testing-library/svelte` and cover the component, the download and logo-fetch helpers, and browser-only demo code.
+   - `pnpm test:watch` runs Vitest in watch mode; `pnpm test:coverage` adds v8 coverage.
+3. For visual or shape changes, open the demo's `/gallery` page (`pnpm dev`) and scan the codes with real phones — the iOS camera and an Android scanner app. Name the devices you used in your pull request.
+4. Push your branch and open a pull request against the development branch you branched from: `development` (v4) or `v3/development` (v3).
+
+## Commit Conventions
+
+This project uses [Conventional Commits](https://www.conventionalcommits.org/) enforced by [Commitlint](https://commitlint.js.org/).
+
+**Format:** `type(scope)!: subject` — the scope is optional and lowercase, `!` marks a breaking change, the subject is non-empty with no trailing period, and the header is at most 160 characters. A body or footer must be separated by a blank line; footer lines are at most 160 characters.
+
+### Allowed Commit Types
+
+| Type | Description |
+| - | - |
+| `BREAKING-CHANGE` | A commit whose sole content is a backward-incompatible break; otherwise use `<type>!:` with a `BREAKING CHANGE:` footer |
+| `build` | Build pipeline and produced artifact: Vite/SvelteKit build config, `svelte-package` output, `publint`, build scripts |
+| `cherry-pick` | Hand-authored cherry-pick commit whose original message is not reused |
+| `chore` | Residual maintenance that fits no other type — never deps, config, or build |
+| `ci` | Continuous integration and deployment configuration, workflow scripts, automation |
+| `comment` | Non-documentation inline comments (JSDoc and `@component` count as `docs`) |
+| `config` | Developer-tooling configuration that does not change the built artifact |
+| `deps` | Dependency additions, removals, or updates |
+| `design` | Visual change to the rendered component without new functionality: layout, colors, spacing, sample assets |
+| `docs` | Markdown documentation or in-code documentation (JSDoc, `@component`) |
+| `feat` | New user-facing functionality or capability |
+| `fix` | A bug fix or issue resolution |
+| `hotfix` | An urgent fix for a critical production issue on a release or production branch |
+| `merge` | Hand-authored merge commit; git's default merge messages bypass Commitlint |
+| `perf` | Performance optimization with no functional change |
+| `prune` | Removal of dead code, unused files, or obsolete assets with no replacement |
+| `refactor` | Code restructuring without behavior changes |
+| `revert` | Undo of a previous commit |
+| `security` | Security vulnerability fixes or enhancements |
+| `style` | Code formatting only (not visual design — see `design`) |
+| `temp` | Throwaway commit (debug toggles, scaffolding) dropped before merge |
+| `test` | New or fixed tests |
+| `version` | Project version or version-related metadata |
+| `wip` | Incomplete real work, squashed before merge |
+
+## Code Quality
+
+[Lefthook](https://github.com/evilmartians/lefthook) git hooks run automatically: `commit-msg` runs Commitlint, and `pre-commit` runs stylelint and Prettier on style-bearing staged files, then ESLint, Prettier, and markdownlint on the rest. You can also run these tools manually:
+
+| Tool | Command | Purpose |
+| - | - | - |
+| ESLint | `pnpm lint:fix` | Lint and auto-fix TypeScript, JavaScript, and Svelte |
+| Prettier | `pnpm format` | Format all files |
+| stylelint | `pnpm stylelint:fix` | Lint and auto-fix CSS and component `<style>` blocks |
+| markdownlint | `pnpm markdownlint:fix` | Lint and auto-fix Markdown |
+| svelte-check | `pnpm check` | Type-check the codebase, `.svelte` files included |
+| Vitest | `pnpm test` (also `pnpm test:watch`, `pnpm test:coverage`) | Run the test suite |
+| **All formatters and linters** | `pnpm clean-code` | Run Prettier, ESLint fix, stylelint fix, then markdownlint fix |
+
+### Secret Scanning (optional)
+
+The pre-commit hook also runs [ggshield](https://github.com/GitGuardian/ggshield), GitGuardian's CLI, to scan staged files for secrets (API keys, tokens, credentials) before they reach the repository.
+
+- **Optional:** when `ggshield` is not installed, the hook prints a warning and the commit proceeds.
+- **Setup:** [install it](https://docs.gitguardian.com/ggshield-docs/getting-started), then authenticate once with `ggshield auth login` (requires a free GitGuardian account). An installed but unauthenticated `ggshield` fails the scan and blocks the commit.
+- **When a secret is found:** the commit is blocked. Remove the secret and rotate it if it was real. For a false positive, run `ggshield secret ignore --last-found` and commit the resulting `.gitguardian.yaml`.
+
+Before opening a pull request, also run `pnpm package` — it builds the package into `dist/` with `svelte-package` and validates the output with `publint`. These are the same checks that run before publishing.
+
+## Pull Requests
+
+- Target the correct branch:
+
+  | Branch           | Use for                         |
+  | ---------------- | ------------------------------- |
+  | `development`    | v4, current version (Svelte 5)  |
+  | `v3/development` | v3, legacy support (Svelte 3/4) |
+
+- Use a descriptive title following the commit convention format (e.g., `feat: add rounded anchor shape`).
+- Include a clear description of what changed and why.
+- Ensure `pnpm check`, `pnpm test`, `pnpm lint`, and `pnpm package` all pass before requesting a review.
+- For rendering changes, say which real devices you scanned the `/gallery` codes with.
+
+## Reporting Issues
+
+- [Report a bug](https://github.com/Castlenine/svelte-qrcode/issues/new?template=bug-report.yml)
+- [Request a feature](https://github.com/Castlenine/svelte-qrcode/issues/new?template=feature-request.yml)
+
+## AI Disclosure
+
+Using LLMs, AI agents, or similar tools during development is perfectly fine. What matters is transparency.
+
+As the maintainer, I use AI agents to challenge my own biases, review technical approaches, and for grammar correction.
+
+Being open about this helps everyone understand how the code was written and why we made specific decisions.
+
+If you used AI tools while working on your contribution, please mention it in your pull request. A brief note is enough: for example, which tools and models you used and how they helped (code generation, refactoring suggestions, documentation drafting, etc.).
+
+**This is not about gatekeeping; it is about maintaining a clear and honest record of how the project evolves.**
+
+## License
+
+By contributing, you agree that your contributions will be licensed under the [MIT License](LICENSE).

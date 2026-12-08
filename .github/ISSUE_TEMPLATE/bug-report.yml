@@ -1,0 +1,145 @@
+name: Bug Report
+description: Report a bug in @castlenine/svelte-qrcode
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please check the [README](https://github.com/Castlenine/svelte-qrcode#readme) for the documented props, and try to reproduce the issue in the [demo playground](https://svelte-qrcode.castlenine.io) first.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: A clear and concise description of the bug.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: A minimal `<QRCode … />` usage that reproduces the bug, with the props you pass.
+      placeholder: |
+        <script lang="ts">
+          import QRCode from "@castlenine/svelte-qrcode";
+        </script>
+
+        <QRCode data="https://example.com" />
+      render: svelte
+    validations:
+      required: true
+
+  - type: input
+    id: playground-link
+    attributes:
+      label: Playground Link
+      description:
+        If you reproduced the bug in the [demo playground](https://svelte-qrcode.castlenine.io), paste its share link
+        (it restores your options).
+      placeholder: https://svelte-qrcode.castlenine.io/#…
+    validations:
+      required: false
+
+  - type: textarea
+    id: expected-actual
+    attributes:
+      label: Expected vs Actual Behavior
+      description: What you expected to happen, and what actually happened.
+      placeholder: |
+        Expected: ...
+        Actual: ...
+    validations:
+      required: true
+
+  - type: input
+    id: package-version
+    attributes:
+      label: Package Version
+      description: The version of `@castlenine/svelte-qrcode` you are using.
+      placeholder: "3.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: svelte-version
+    attributes:
+      label: Svelte Version
+      description: "Run `npm ls svelte` or check your `package.json`."
+      placeholder: "4.2.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: framework
+    attributes:
+      label: Framework
+      options:
+        - SvelteKit
+        - Svelte (Vite)
+        - Other
+    validations:
+      required: false
+
+  - type: dropdown
+    id: rendering
+    attributes:
+      label: Rendering
+      description: How the page containing the QR code is rendered.
+      options:
+        - Client-only
+        - SSR + hydration
+        - Prerendered
+    validations:
+      required: false
+
+  - type: input
+    id: browser-os
+    attributes:
+      label: Browser and Operating System
+      placeholder: "Chrome 140 on macOS 26"
+    validations:
+      required: false
+
+  - type: textarea
+    id: scanning
+    attributes:
+      label: Scanning Problems
+      description:
+        If the QR code does not scan, list the scanner app(s) and device(s) you used, and whether other QR codes scan
+        with them.
+    validations:
+      required: false
+
+  - type: textarea
+    id: console-output
+    attributes:
+      label: Console Output
+      description:
+        Any console errors, including the `qrCodeGenerationFailed` or `downloadUrlGenerationFailed` event message.
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshot or Generated SVG
+      description: If applicable, attach a screenshot of the rendered QR code or paste the generated SVG.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I have searched the existing issues and this bug has not been reported yet.
+          required: true
+        - label: I have reproduced this bug on the latest version of `@castlenine/svelte-qrcode`.
+          required: true
+        - label:
+            (Optional) I have reproduced this bug in the [demo playground](https://svelte-qrcode.castlenine.io) and
+            pasted its share link in "Playground Link".
+          required: false
