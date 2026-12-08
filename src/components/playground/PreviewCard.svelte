@@ -17,6 +17,7 @@ Usage:
 	import type { PlaygroundQrCodeProps } from "./options.js";
 
 	import { DEFAULT_QR_CODE_PROPS, QRCode } from "#lib/index.js";
+	import { getSymbolSize } from "#lib/qrcode/encoder/matrix.js";
 
 	import CopyButton from "#shared/CopyButton.svelte";
 	import { keyboardScrollable } from "#shared/keyboard-scrollable.js";
@@ -45,6 +46,8 @@ Usage:
 	let errorMessage = $state("");
 	let eventLog = $state.raw<readonly EventLogEntry[]>([]);
 
+	const SYMBOL_SIZE = $derived(encoding ? getSymbolSize(encoding.version) : 0);
+	const SYMBOL_DIMENSIONS = $derived(`${SYMBOL_SIZE}×${SYMBOL_SIZE}`);
 	const EVENT_COUNT_LABEL = $derived(eventLog.length === 1 ? "1 entry" : `${eventLog.length} entries`);
 
 	const QR_CODE_ID = "playground-qr-code";
@@ -111,7 +114,11 @@ Usage:
 		<h2 id="preview-title" class="preview-title">Preview</h2>
 		{#if encoding}
 			<ul class="chip-list" aria-label="Resolved encoding">
-				<li class="chip">Level <strong>{encoding.errorCorrectionLevel}</strong></li>
+				<li class="chip">
+					Symbol version <strong>{encoding.version}</strong> ·
+					<strong>{SYMBOL_DIMENSIONS}</strong>
+				</li>
+				<li class="chip">Error correction <strong>{encoding.errorCorrectionLevel}</strong></li>
 				<li class="chip">Mode <strong>{encoding.mode}</strong></li>
 			</ul>
 		{/if}
@@ -193,10 +200,9 @@ Usage:
 
 	.preview-header {
 		display: flex;
-		gap: 0.5rem 1rem;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		align-items: center;
+		gap: 0.5rem;
+		flex-direction: column;
+		align-items: flex-start;
 	}
 
 	.preview-title {
@@ -283,6 +289,12 @@ Usage:
 		gap: 0.5rem;
 		flex-wrap: wrap;
 		align-items: center;
+	}
+
+	.preview-actions .button {
+		min-height: 2.25rem;
+		padding: 0.375rem 0.875rem;
+		font-size: 0.875rem;
 	}
 
 	.reset-button {
