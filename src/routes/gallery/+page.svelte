@@ -96,6 +96,7 @@ download URLs), each rendered by the component with fixed props. An index at the
 	const TITLE = `Gallery · ${PACKAGE_NAME}`;
 	const TOTAL_SHAPE_COUNT = MODULES_SHAPES.length + ANCHORS_OUTER_SHAPES.length + ANCHORS_INNER_SHAPES.length;
 
+	let generationFailureMessage = "";
 	let sampleDownloadUrls: Record<string, string> = {};
 
 	/**
@@ -107,6 +108,14 @@ download URLs), each rendered by the component with fixed props. An index at the
 		return (event) => {
 			sampleDownloadUrls = { ...sampleDownloadUrls, [sampleId]: event.detail.url };
 		};
+	}
+
+	/**
+	 * Stores the message of the sample that fails by design, so its card can show it.
+	 * @param event - The `qrCodeGenerationFailed` event, whose detail is the error message.
+	 */
+	function handleGenerationFailed(event: CustomEvent<string>): void {
+		generationFailureMessage = event.detail;
 	}
 </script>
 
@@ -270,8 +279,17 @@ download URLs), each rendered by the component with fixed props. An index at the
 		<SampleCard caption="errorCorrectionLevel=&quot;H&quot;">
 			<QRCode data={BITCOIN_ADDRESS} errorCorrectionLevel="H" />
 		</SampleCard>
-		<SampleCard caption="errorCorrectionLevel=&quot;H&quot;, typeNumber 4">
-			<QRCode data={BITCOIN_ADDRESS} errorCorrectionLevel="H" typeNumber={4} />
+		<SampleCard
+			caption="errorCorrectionLevel=&quot;H&quot;, typeNumber 4"
+			note="Fails by design: the data needs version 6 at level H.">
+			<QRCode
+				data={BITCOIN_ADDRESS}
+				errorCorrectionLevel="H"
+				typeNumber={4}
+				on:qrCodeGenerationFailed={handleGenerationFailed} />
+			{#if generationFailureMessage}
+				<span class="sample-failure">{generationFailureMessage}</span>
+			{/if}
 		</SampleCard>
 	</div>
 </section>
@@ -405,7 +423,9 @@ download URLs), each rendered by the component with fixed props. An index at the
 		<SampleCard caption="decimal logoSize 22.1">
 			<QRCode data={SAMPLE_DATA} logoBackgroundColor="#090" logoPath={LIGHTNING_LOGO_PATH} logoSize={22.1} />
 		</SampleCard>
-		<SampleCard caption="logoWidth 20, logoHeight 30">
+		<SampleCard
+			caption="logoWidth 20, logoHeight 30"
+			note="May not scan: the logo covers more than 15% of the modules.">
 			<QRCode
 				data={SAMPLE_DATA}
 				logoBackgroundColor="#090"
@@ -413,7 +433,9 @@ download URLs), each rendered by the component with fixed props. An index at the
 				logoPath={LIGHTNING_LOGO_PATH}
 				logoWidth={20} />
 		</SampleCard>
-		<SampleCard caption="logoWidth 20, logoHeight 30, width 256, height 200">
+		<SampleCard
+			caption="logoWidth 20, logoHeight 30, width 256, height 200"
+			note="May not scan: the logo covers more than 15% of the modules.">
 			<QRCode
 				width={256}
 				height={200}
@@ -426,7 +448,9 @@ download URLs), each rendered by the component with fixed props. An index at the
 		<SampleCard caption="transparent logoBackgroundColor">
 			<QRCode data={SAMPLE_DATA} logoBackgroundColor="transparent" logoPath={LIGHTNING_LOGO_PATH} logoSize={20} />
 		</SampleCard>
-		<SampleCard caption="shouldRemoveModulesBehindLogo false" note="May not scan: the modules stay under the logo.">
+		<SampleCard
+			caption="shouldRemoveModulesBehindLogo false"
+			note="May not scan: the modules stay under the logo, which covers more than 15% of them.">
 			<QRCode data={SAMPLE_DATA} logoPath={LIGHTNING_LOGO_PATH} logoSize={25} shouldRemoveModulesBehindLogo={false} />
 		</SampleCard>
 		<SampleCard caption="png"><QRCode data={SAMPLE_DATA} logoPath="/logo/lightning.png" /></SampleCard>
@@ -451,7 +475,7 @@ download URLs), each rendered by the component with fixed props. An index at the
 				logoBackgroundColor="#090"
 				logoPath="https://upload.wikimedia.org/wikipedia/commons/a/a8/Lightning_bolt_simple.png" />
 		</SampleCard>
-		<SampleCard caption="incorrect path (no logo)">
+		<SampleCard caption="incorrect path (no logo)" note="Logs a 404 and a warning in the console by design.">
 			<QRCode data={SAMPLE_DATA} logoPath="/logo/lightning/image.png" />
 		</SampleCard>
 	</div>
@@ -596,6 +620,14 @@ download URLs), each rendered by the component with fixed props. An index at the
 		width: 100%;
 		max-width: 256px;
 		aspect-ratio: 1 / 1;
+	}
+
+	.sample-failure {
+		display: grid;
+		height: 100%;
+		color: var(--color-danger);
+		font-size: 0.875rem;
+		place-items: center;
 	}
 
 	.download-link {
