@@ -22,9 +22,9 @@ const CONFIGURATION = defineConfig({
 			// that any Svelte 5 compiler in the peer range accepts
 			preprocess: [vitePreprocess({ script: true })],
 
-			// The demo (`src/routes/`) is fully prerendered (`src/routes/+layout.ts`) and deployed as a static site to
-			// Cloudflare (https://svelte-qrcode.castlenine.io): `pnpm build` writes it to `build/`. `strict` (the default)
-			// fails the build if any route cannot be prerendered. The published package is built by `svelte-package`.
+			// The demo (`src/routes/`) is fully prerendered (`src/routes/+layout.ts`) into `build/` and deployed as a static
+			// site to Cloudflare (https://svelte-qrcode.castlenine.io) with `pnpm build:cloudflare`. `strict` (the default)
+			// fails the build when a route cannot be prerendered. The published package is built by `svelte-package` with `pnpm build`.
 			adapter: adapter(),
 
 			compilerOptions: {
