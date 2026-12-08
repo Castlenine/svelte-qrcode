@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.1] - 2026-12-08
+
+### Changed
+
+- The package JavaScript is compiled for an explicit ES2022 target, the Svelte 5 runtime's own floor; the published output is unchanged
+
 ## [4.0.0] - 2026-12-08
 
 ### Breaking Changes
@@ -32,6 +38,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - With TypeScript `moduleResolution` `"node16"` or `"nodenext"`, the package's internal type imports resolved to `any`; the component props and exported types are now typed correctly
+
+## [3.0.2] - 2026-12-08
+
+### Fixed
+
+- With TypeScript `moduleResolution` `"node16"` or `"nodenext"`, the package's internal type imports resolved to `any`; every relative import in the package now has an explicit extension (`.js`, `.svelte`), so the component props and exported types are typed correctly
+
+### Changed
+
+- The package's JavaScript is compiled for ES2020 instead of ES6: optional chaining, nullish coalescing, `async` functions, object spread and `**` are no longer downleveled. The shipped `QRCode.svelte` already used ES2020 syntax, so any setup that ran 3.0.1 is unaffected
 
 ## [3.0.1] - 2026-12-08
 
@@ -167,7 +183,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `QRCode` component with no dependencies: `content`, `errorCorrection`, `size`, `padding`, `color`, `backgroundColor` and `isResponsive`
 
+[4.0.1]: https://github.com/Castlenine/svelte-qrcode/compare/v4.0.0...v4.0.1
 [4.0.0]: https://github.com/Castlenine/svelte-qrcode/compare/v3.0.1...v4.0.0
+[3.0.2]: https://github.com/Castlenine/svelte-qrcode/compare/v3.0.1...v3.0.2
 [3.0.1]: https://github.com/Castlenine/svelte-qrcode/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/Castlenine/svelte-qrcode/compare/v2.3.0...v3.0.0
 [2.3.0]: https://github.com/Castlenine/svelte-qrcode/compare/v2.2.0...v2.3.0

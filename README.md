@@ -562,7 +562,7 @@ Sample URL for a John Doe user on the Acme app:
 
 ## Migrating from v3
 
-Version 4.0.0 requires Svelte 5 (`5.25.6` or later); Svelte 3 and 4 projects keep using v3 (`@castlenine/svelte-qrcode@legacy`). Every property keeps its name and default value, and the rendered SVG is identical to v3 for the same props.
+v4 requires Svelte 5 (`5.25.6` or later); Svelte 3 and 4 projects keep using v3 (`@castlenine/svelte-qrcode@legacy`). Every property keeps its name and default value, and the rendered SVG is identical to v3 for the same props.
 
 The events are now callback props, which receive the former `event.detail` directly. `on:` directives no longer work, including in Svelte 5 components that still use the legacy (non-runes) syntax.
 
