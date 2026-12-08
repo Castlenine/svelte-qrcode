@@ -1,0 +1,5 @@
+version: 2
+
+secret:
+  ignored_paths:
+    - "src/components/shared/sample-values.ts"
