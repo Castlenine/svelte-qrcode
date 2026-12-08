@@ -609,8 +609,8 @@ Version 3.0.0 also changed the event details, the CSS class names (now prefixed 
 
 See [CHANGELOG.md](CHANGELOG.md).
 
-[npm]: https://www.npmjs.com/package/@castlenine/svelte-qrcode/v/4.0.0
-[npm.badge]: https://img.shields.io/badge/npm-v4.0.0-cb3837?logo=npm
+[npm]: https://www.npmjs.com/package/@castlenine/svelte-qrcode?activeTab=versions
+[npm.badge]: https://img.shields.io/npm/v/@castlenine/svelte-qrcode/latest?logo=npm&color=cb3837
 [download]: https://www.npmjs.com/package/@castlenine/svelte-qrcode
 [download.badge]: https://img.shields.io/npm/d18m/@castlenine/svelte-qrcode
 [contribution]: https://github.com/Castlenine/svelte-qrcode
