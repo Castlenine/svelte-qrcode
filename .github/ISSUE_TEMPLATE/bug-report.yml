@@ -58,7 +58,7 @@ body:
     attributes:
       label: Package Version
       description: The version of `@castlenine/svelte-qrcode` you are using.
-      placeholder: "3.0.0"
+      placeholder: "4.0.0"
     validations:
       required: true
 
@@ -67,7 +67,7 @@ body:
     attributes:
       label: Svelte Version
       description: "Run `npm ls svelte` or check your `package.json`."
-      placeholder: "4.2.0"
+      placeholder: "5.60.2"
     validations:
       required: true
 
@@ -117,7 +117,8 @@ body:
     attributes:
       label: Console Output
       description:
-        Any console errors, including the `qrCodeGenerationFailed` or `downloadUrlGenerationFailed` event message.
+        Any console errors, including the message passed to `onQrCodeGenerationFailed` or
+        `onDownloadUrlGenerationFailed`.
       render: shell
     validations:
       required: false

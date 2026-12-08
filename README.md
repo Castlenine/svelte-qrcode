@@ -27,42 +27,46 @@ Try every property in the [**live demo**][demo]: a playground that writes the ma
   - [Centered logo](#centered-logo)
   - [Accessibility and id](#accessibility-and-id)
   - [Downloading the QR code](#downloading-the-qr-code)
-- [Events](#events)
+- [Callback props](#callback-props)
+- [Snippets](#snippets)
+- [SVG attributes](#svg-attributes)
 - [Styling](#styling)
 - [Exports](#exports)
 - [Security](#security)
 - [Time-based one-time passwords (TOTP)](#time-based-one-time-passwords-totp)
+- [Migrating from v3](#migrating-from-v3)
 - [Migrating from v2](#migrating-from-v2)
 - [Changelog](#changelog)
 
 ## Compatibility
 
-| Package version     | Svelte version | Production Branch | Development Branch |
-| ------------------- | -------------- | ----------------- | ------------------ |
-| `v4.x.y` (`latest`) | Svelte 5       | `master`          | `development`      |
-| `v3.x.y` (`legacy`) | Svelte 3/4     | `v3/master`       | `v3/development`   |
+| Package version | Svelte version | Production Branch | Development Branch |
+| - | - | - | - |
+| `v4.x.y` (`latest`) | Svelte 5 (`5.25.6` or later) | `master` | `development` |
+| `v3.x.y` (`legacy`) | Svelte 3/4 (`3.54.0` or later) | `v3/master` | `v3/development` |
 
 ## Features
 
-- No runtime dependencies; works in Svelte and SvelteKit (peer dependency `svelte ^3.54.0 || ^4.0.0`).
-- SSR-friendly: the SVG markup renders on the server; only the `logoPath` fetch, the download URLs (SVG included), and the events run in the browser, after mount. No event fires during SSR.
+- No runtime dependencies; works in Svelte and SvelteKit (peer dependency `svelte ^5.25.6`).
+- SSR-friendly: the SVG markup renders on the server; only the `logoPath` fetch, the download URLs (SVG included), and the callback props run in the browser, after mount. No callback runs during SSR.
 - 18 module shapes, 15 anchor (eye) frame shapes, and 18 anchor (eye) ball shapes.
 - Linear and radial gradients for the foreground and the background, plus per-anchor colors.
 - Centered logo, with the modules behind it removed and error correction raised automatically.
-- Download URLs in SVG, PNG, JPG/JPEG, and WebP.
+- Download URLs in SVG, PNG, JPG/JPEG, and WebP, readable with `bind:downloadUrl`.
 - Every prop is reactive: changing any of them regenerates the code.
 - Accessible by default: every SVG has `role="img"` and an `aria-label`.
-- Invalid props never throw; they fire a `qrCodeGenerationFailed` event (or `downloadUrlGenerationFailed` for an invalid `downloadUrlFileFormat`). See [Error handling](#error-handling).
+- `loading` and `failed` snippets, and any other attribute (`class`, `style`, `data-*`, …) forwarded to the rendered `<svg>`.
+- Invalid props never throw; they call `onQrCodeGenerationFailed` (or `onDownloadUrlGenerationFailed` for an invalid `downloadUrlFileFormat`). See [Error handling](#error-handling).
 
 ## Install
 
 Use your package manager to install:
 
 ```bash
-npm install --save-dev @castlenine/svelte-qrcode@legacy
+npm install --save-dev @castlenine/svelte-qrcode
 ```
 
-Svelte 5 projects use v4 instead (`@castlenine/svelte-qrcode`, published as `latest`); see [Compatibility](#compatibility).
+Svelte 3 and 4 projects use v3.x.y instead (`@castlenine/svelte-qrcode@legacy`); see [Compatibility](#compatibility).
 
 ## Quick Start
 
@@ -74,7 +78,7 @@ Svelte 5 projects use v4 instead (`@castlenine/svelte-qrcode`, published as `lat
 <QRCode data="Hello world!" />
 ```
 
-![QR code encoding "Hello world!"](https://github.com/Castlenine/svelte-qrcode/blob/v3/master/readme/sample-hello-world.svg?sanitize=true)
+![QR code encoding "Hello world!"](https://github.com/Castlenine/svelte-qrcode/blob/master/readme/sample-hello-world.svg?sanitize=true)
 
 ## Properties
 
@@ -90,10 +94,10 @@ The encoding mode is selected automatically: data made only of digits uses the n
 
 Set `shouldPrependUtf8Bom` to `true` to prepend a UTF-8 byte order mark when the data is not pure ASCII; it helps some older scanners.
 
-| Property name          | Type      | Default value | Note         |
-| ---------------------- | --------- | ------------- | ------------ |
-| `data`                 | `string`  |               | **Required** |
-| `shouldPrependUtf8Bom` | `boolean` | `false`       |              |
+| Property name | Type | Default value | Note |
+| - | - | - | - |
+| `data` | `string` | | **Required** |
+| `shouldPrependUtf8Bom` | `boolean` | `false` | |
 
 ```svelte
 <QRCode data="https://castlenine.io" />
@@ -103,11 +107,11 @@ Set `shouldPrependUtf8Bom` to `true` to prepend a UTF-8 byte order mark when the
 
 ### QR code type number
 
-The type number (version), an integer from 1 to 40, determines the QR code's data capacity. The default value `0` selects the smallest type number that fits the data, so setting it is rarely needed. [More details](https://github.com/Castlenine/svelte-qrcode/blob/v3/master/readme/qr-code-type-number.png)
+The type number (version), an integer from 1 to 40, determines the QR code's data capacity. The default value `0` selects the smallest type number that fits the data, so setting it is rarely needed. [More details](https://github.com/Castlenine/svelte-qrcode/blob/master/readme/qr-code-type-number.png)
 
-| Property name | Type                              | Default value | Note                                                                  |
-| ------------- | --------------------------------- | ------------- | --------------------------------------------------------------------- |
-| `typeNumber`  | Integer `number` between 0 and 40 | `0`           | The generation fails when the data does not fit the given type number |
+| Property name | Type | Default value | Note |
+| - | - | - | - |
+| `typeNumber` | Integer `number` between 0 and 40 | `0` | The generation fails when the data does not fit the given type number |
 
 ```svelte
 <QRCode data="https://castlenine.io" typeNumber={4} />
@@ -124,8 +128,8 @@ Error correction restores the data when the QR code is dirty or damaged. A highe
 
 When `errorCorrectionLevel` is not set, it resolves to `"H"` when a logo is set (`logoInBase64` or `logoPath`), so the code stays scannable under the logo, and to `"M"` otherwise.
 
-| Property name          | Type                       | Default value                                    |
-| ---------------------- | -------------------------- | ------------------------------------------------ |
+| Property name | Type | Default value |
+| - | - | - |
 | `errorCorrectionLevel` | `"L"`, `"M"`, `"Q"`, `"H"` | `undefined` (`"H"` with a logo, otherwise `"M"`) |
 
 ```svelte
@@ -144,14 +148,14 @@ Colors accept any CSS color, such as hexadecimal color codes or [CSS color keywo
 
 `anchorsColors` sets the colors of each anchor (eye) on its own: `topLeft`, `topRight`, and `bottomLeft`, each with an optional `outer` (7×7 frame) and `inner` (3×3 ball) color. They take precedence over `anchorsOuterColor` and `anchorsInnerColor`.
 
-| Property name       | Type            | Default value                                                | Note                                                                                                        |
-| ------------------- | --------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `backgroundColor`   | `string`        | `"#ffffff"`                                                  |                                                                                                             |
-| `color`             | `string`        | `"#000000"`                                                  | Applied to the modules and anchors that have no color of their own; ignored for them when `gradient` is set |
-| `modulesColor`      | `string`        | Same as `color` property                                     | Ignored when `gradient` is set                                                                              |
-| `anchorsOuterColor` | `string`        | `gradient` property if set, otherwise same as `modulesColor` |                                                                                                             |
-| `anchorsInnerColor` | `string`        | Same as the anchors outer color                              |                                                                                                             |
-| `anchorsColors`     | `AnchorsColors` | `undefined`                                                  | `{ topLeft?, topRight?, bottomLeft? }`, each `{ outer?: string, inner?: string }`                           |
+| Property name | Type | Default value | Note |
+| - | - | - | - |
+| `backgroundColor` | `string` | `"#ffffff"` | |
+| `color` | `string` | `"#000000"` | Applied to the modules and anchors that have no color of their own; ignored for them when `gradient` is set |
+| `modulesColor` | `string` | Same as `color` property | Ignored when `gradient` is set |
+| `anchorsOuterColor` | `string` | `gradient` property if set, otherwise same as `modulesColor` | |
+| `anchorsInnerColor` | `string` | Same as the anchors outer color | |
+| `anchorsColors` | `AnchorsColors` | `undefined` | `{ topLeft?, topRight?, bottomLeft? }`, each `{ outer?: string, inner?: string }` |
 
 ```svelte
 <QRCode data="https://castlenine.io" backgroundColor="#009900" color="#ffffff" />
@@ -159,9 +163,9 @@ Colors accept any CSS color, such as hexadecimal color codes or [CSS color keywo
 <QRCode data="https://castlenine.io" modulesColor="#1a1a1a" anchorsOuterColor="#d93a00" anchorsInnerColor="#1a1a1a" />
 ```
 
-![QR code with white modules on a green background](https://github.com/Castlenine/svelte-qrcode/blob/v3/master/readme/sample-colors-1.svg?sanitize=true)
+![QR code with white modules on a green background](https://github.com/Castlenine/svelte-qrcode/blob/master/readme/sample-colors-1.svg?sanitize=true)
 
-![QR code with near-black modules and anchor balls and orange anchor frames on a white background](https://github.com/Castlenine/svelte-qrcode/blob/v3/master/readme/sample-colors-2.svg?sanitize=true)
+![QR code with near-black modules and anchor balls and orange anchor frames on a white background](https://github.com/Castlenine/svelte-qrcode/blob/master/readme/sample-colors-2.svg?sanitize=true)
 
 ```svelte
 <script lang="ts">
@@ -178,7 +182,7 @@ Colors accept any CSS color, such as hexadecimal color codes or [CSS color keywo
 <QRCode data="https://castlenine.io" anchorsColors={ANCHORS_COLORS} />
 ```
 
-![QR code with a different color for each anchor](https://github.com/Castlenine/svelte-qrcode/blob/v3/master/readme/sample-anchors-colors.svg?sanitize=true)
+![QR code with a different color for each anchor](https://github.com/Castlenine/svelte-qrcode/blob/master/readme/sample-anchors-colors.svg?sanitize=true)
 
 ### Gradients
 
@@ -188,10 +192,10 @@ A gradient is either `"linear"` or `"radial"` and has from two to 100 color stop
 
 When several QR codes with gradients share a page, set a distinct [`id`](#accessibility-and-id) on each one.
 
-| Property name        | Type       | Default value | Note                                                                                                                                                                                           |
-| -------------------- | ---------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gradient`           | `Gradient` | `undefined`   | `{ type: "linear" \| "radial", colorStops: { color: string, offsetInPercent: number }[], rotationInDegrees?: number }`, with 2 to 100 color stops and each `offsetInPercent` between 0 and 100 |
-| `backgroundGradient` | `Gradient` | `undefined`   | Same shape as `gradient`                                                                                                                                                                       |
+| Property name | Type | Default value | Note |
+| - | - | - | - |
+| `gradient` | `Gradient` | `undefined` | `{ type: "linear" \| "radial", colorStops: { color: string, offsetInPercent: number }[], rotationInDegrees?: number }`, with 2 to 100 color stops and each `offsetInPercent` between 0 and 100 |
+| `backgroundGradient` | `Gradient` | `undefined` | Same shape as `gradient` |
 
 ```svelte
 <script lang="ts">
@@ -221,9 +225,9 @@ When several QR codes with gradients share a page, set a distinct [`id`](#access
 <QRCode data="https://castlenine.io" id="my-qr-code-background" backgroundGradient={BACKGROUND_GRADIENT} />
 ```
 
-![QR code with a linear orange-to-blue gradient](https://github.com/Castlenine/svelte-qrcode/blob/v3/master/readme/sample-gradient.svg?sanitize=true)
+![QR code with a linear orange-to-blue gradient](https://github.com/Castlenine/svelte-qrcode/blob/master/readme/sample-gradient.svg?sanitize=true)
 
-![QR code with black modules on a radial white-to-peach background gradient](https://github.com/Castlenine/svelte-qrcode/blob/v3/master/readme/sample-background-gradient.svg?sanitize=true)
+![QR code with black modules on a radial white-to-peach background gradient](https://github.com/Castlenine/svelte-qrcode/blob/master/readme/sample-background-gradient.svg?sanitize=true)
 
 ### Shapes
 
@@ -231,21 +235,21 @@ The QR code has three layers you can shape: the data modules, the outer 7×7 fra
 
 `hasBackgroundRoundedEdges` rounds the corners of the QR code background. `hasGappedModules` leaves a gap between the modules; connected shapes lose their bridges.
 
-| Property name               | Type                | Default value            |
-| --------------------------- | ------------------- | ------------------------ |
-| `shape`                     | `Shape`             | `"square"`               |
-| `modulesShape`              | `ModulesShape`      | Same as `shape` property |
-| `anchorsOuterShape`         | `AnchorsOuterShape` | Same as `shape` property |
-| `anchorsInnerShape`         | `AnchorsInnerShape` | Same as `shape` property |
-| `hasBackgroundRoundedEdges` | `boolean`           | `false`                  |
-| `hasGappedModules`          | `boolean`           | `false`                  |
+| Property name | Type | Default value |
+| - | - | - |
+| `shape` | `Shape` | `"square"` |
+| `modulesShape` | `ModulesShape` | Same as `shape` property |
+| `anchorsOuterShape` | `AnchorsOuterShape` | Same as `shape` property |
+| `anchorsInnerShape` | `AnchorsInnerShape` | Same as `shape` property |
+| `hasBackgroundRoundedEdges` | `boolean` | `false` |
+| `hasGappedModules` | `boolean` | `false` |
 
-| Layer                    | Shape names                                                                                                                                                                                                                                                                     |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shape` (all layers, 5)  | `"square"`, `"rounded"`, `"extra-rounded"`, `"circle"`, `"leaf"`                                                                                                                                                                                                                |
-| `modulesShape` (18)      | `"square"`, `"small-square"`, `"tilted-square"`, `"circle"`, `"small-circle"`, `"connected-circle"`, `"rounded"`, `"extra-rounded"`, `"classy"`, `"classy-rounded"`, `"leaf"`, `"horizontal-bars"`, `"vertical-bars"`, `"diamond"`, `"star"`, `"cross"`, `"sharp"`, `"octagon"` |
-| `anchorsOuterShape` (15) | `"square"`, `"rounded"`, `"extra-rounded"`, `"circle"`, `"squircle"`, `"leaf"`, `"leaf-inverted"`, `"single-rounded-corner"`, `"cut-corner"`, `"bubble"`, `"dotted"`, `"dashed"`, `"scalloped"`, `"jagged"`, `"tilted"`                                                         |
-| `anchorsInnerShape` (18) | `"square"`, `"rounded"`, `"extra-rounded"`, `"circle"`, `"squircle"`, `"leaf"`, `"leaf-inverted"`, `"single-rounded-corner"`, `"cut-corner"`, `"dots"`, `"clover"`, `"vertical-pills"`, `"horizontal-pills"`, `"diagonal"`, `"pinched"`, `"burst"`, `"jagged"`, `"tilted"`      |
+| Layer | Shape names |
+| - | - |
+| `shape` (all layers, 5) | `"square"`, `"rounded"`, `"extra-rounded"`, `"circle"`, `"leaf"` |
+| `modulesShape` (18) | `"square"`, `"small-square"`, `"tilted-square"`, `"circle"`, `"small-circle"`, `"connected-circle"`, `"rounded"`, `"extra-rounded"`, `"classy"`, `"classy-rounded"`, `"leaf"`, `"horizontal-bars"`, `"vertical-bars"`, `"diamond"`, `"star"`, `"cross"`, `"sharp"`, `"octagon"` |
+| `anchorsOuterShape` (15) | `"square"`, `"rounded"`, `"extra-rounded"`, `"circle"`, `"squircle"`, `"leaf"`, `"leaf-inverted"`, `"single-rounded-corner"`, `"cut-corner"`, `"bubble"`, `"dotted"`, `"dashed"`, `"scalloped"`, `"jagged"`, `"tilted"` |
+| `anchorsInnerShape` (18) | `"square"`, `"rounded"`, `"extra-rounded"`, `"circle"`, `"squircle"`, `"leaf"`, `"leaf-inverted"`, `"single-rounded-corner"`, `"cut-corner"`, `"dots"`, `"clover"`, `"vertical-pills"`, `"horizontal-pills"`, `"diagonal"`, `"pinched"`, `"burst"`, `"jagged"`, `"tilted"` |
 
 The `"circle"` anchor outer shape is a thin true-circle ring that only scans reliably with the `"circle"` anchor inner shape (`shape="circle"` sets both); with any other inner shape, the component logs a warning that the QR code may not scan. The `"circle"` anchor inner shape is a true circle inside the `"circle"` frame and a slightly squarer disc inside every other frame, for better scanning.
 
@@ -266,25 +270,25 @@ See every shape in the [shape gallery][gallery]. Shapes that look pseudo-random 
 <QRCode data="https://castlenine.io" hasGappedModules />
 ```
 
-![QR code with square modules and anchors](https://github.com/Castlenine/svelte-qrcode/blob/v3/master/readme/sample-square.svg?sanitize=true)
+![QR code with square modules and anchors](https://github.com/Castlenine/svelte-qrcode/blob/master/readme/sample-square.svg?sanitize=true)
 
-![QR code with circle modules and anchors](https://github.com/Castlenine/svelte-qrcode/blob/v3/master/readme/sample-circle.svg?sanitize=true)
+![QR code with circle modules and anchors](https://github.com/Castlenine/svelte-qrcode/blob/master/readme/sample-circle.svg?sanitize=true)
 
-![QR code with rounded modules and anchors](https://github.com/Castlenine/svelte-qrcode/blob/v3/master/readme/sample-shapes-rounded.svg?sanitize=true)
+![QR code with rounded modules and anchors](https://github.com/Castlenine/svelte-qrcode/blob/master/readme/sample-shapes-rounded.svg?sanitize=true)
 
-![QR code with classy-rounded modules, extra-rounded anchor frames, and circle anchor balls](https://github.com/Castlenine/svelte-qrcode/blob/v3/master/readme/sample-shapes-mixed.svg?sanitize=true)
+![QR code with classy-rounded modules, extra-rounded anchor frames, and circle anchor balls](https://github.com/Castlenine/svelte-qrcode/blob/master/readme/sample-shapes-mixed.svg?sanitize=true)
 
-![QR code with a light purple rounded-corner background](https://github.com/Castlenine/svelte-qrcode/blob/v3/master/readme/sample-rounded-edge.svg?sanitize=true)
+![QR code with a light purple rounded-corner background](https://github.com/Castlenine/svelte-qrcode/blob/master/readme/sample-rounded-edge.svg?sanitize=true)
 
-![QR code with gaps between the modules](https://github.com/Castlenine/svelte-qrcode/blob/v3/master/readme/sample-gapped-modules.svg?sanitize=true)
+![QR code with gaps between the modules](https://github.com/Castlenine/svelte-qrcode/blob/master/readme/sample-gapped-modules.svg?sanitize=true)
 
 ### Responsive
 
 With `isResponsive` set to `true`, the QR code adapts to the available space in its parent element (the SVG keeps its `viewBox` and has no `width` or `height` attributes).
 
-| Property name  | Type      | Default value |
-| -------------- | --------- | ------------- |
-| `isResponsive` | `boolean` | `false`       |
+| Property name | Type | Default value |
+| - | - | - |
+| `isResponsive` | `boolean` | `false` |
 
 ```svelte
 <div style="width: 30%; height: 30%;">
@@ -296,12 +300,12 @@ With `isResponsive` set to `true`, the QR code adapts to the available space in 
 
 `padding` (the quiet zone) is measured in module units; it may be `0`, but the QR code specification recommends `4`. `size`, `width`, and `height` are in pixels. A larger size is easier to scan; when `width` and `height` differ, keep the QR code square-like.
 
-| Property name | Type                   | Default value           | Note                                                    |
-| ------------- | ---------------------- | ----------------------- | ------------------------------------------------------- |
-| `padding`     | `number` (module unit) | `1` "module unit"       | 1 padding = 1 module unit                               |
-| `size`        | `number` (pixel)       | `256` pixels            | Applied to `width` and `height` if they are not defined |
-| `width`       | `number` (pixel)       | Same as `size` property |                                                         |
-| `height`      | `number` (pixel)       | Same as `size` property |                                                         |
+| Property name | Type | Default value | Note |
+| - | - | - | - |
+| `padding` | `number` (module unit) | `1` "module unit" | 1 padding = 1 module unit |
+| `size` | `number` (pixel) | `256` pixels | Applied to `width` and `height` if they are not defined |
+| `width` | `number` (pixel) | Same as `size` property | |
+| `height` | `number` (pixel) | Same as `size` property | |
 
 ```svelte
 <QRCode data="https://castlenine.io" padding={5} size={1000} />
@@ -313,26 +317,26 @@ With `isResponsive` set to `true`, the QR code adapts to the available space in 
 
 Set `logoInBase64` or `logoPath` to add a logo to the center of the QR code; it is scaled to fit and inserted in the generated SVG. Without either, no logo is displayed.
 
-- `logoInBase64` must be a `data:image/…` URL; any other value fails the generation with `qrCodeGenerationFailed`. It takes precedence over `logoPath` and renders immediately, without a fetch.
+- `logoInBase64` must be a `data:image/…` URL; any other value fails the generation with `onQrCodeGenerationFailed`. It takes precedence over `logoPath` and renders immediately, without a fetch.
 - `logoPath` is a local path (typically in the static folder) or a URL, fetched in the browser with the Fetch API: an external URL must be CORS-enabled, the response must have an `image/*` content type, and the file is capped at 2 MB.
-- The `logoPath` logo may appear after a short delay; set `shouldWaitForLogo` to `true` to hide the QR code until the logo has loaded (or failed to load).
-- When the `logoPath` fetch fails (HTTP error, file over 2 MB, or a content type other than `image/*`), the component logs the error with `console.error` and renders the QR code without the logo; no event fires.
+- The `logoPath` logo may appear after a short delay; set `shouldWaitForLogo` to `true` to hide the QR code until the logo has loaded (or failed to load). The [`loading` snippet](#snippets) is rendered in its place meanwhile.
+- When the `logoPath` fetch fails (HTTP error, file over 2 MB, or a content type other than `image/*`), the component logs the error with `console.error` and renders the QR code without the logo; no callback is called.
 - With a logo, the error correction level defaults to `"H"` and the modules behind the logo background are removed (set `shouldRemoveModulesBehindLogo` to `false` to keep them); the anchors are never removed.
 - The component logs a `console.warn` when the logo overlaps an anchor, or when it covers more than the safe share of the non-finder modules for the error correction level: 3.5% for `L`, 7.5% for `M`, 12.5% for `Q`, and 15% for `H`.
 - `logoSize`, `logoWidth`, and `logoHeight` are percentages of the QR code size; the resulting logo size is rounded up to whole modules.
 - Without `logoBackgroundColor`, the logo background matches the QR code background color.
 
-| Property name                   | Type                        | Default value                                         | Note                                                            |
-| ------------------------------- | --------------------------- | ----------------------------------------------------- | --------------------------------------------------------------- |
-| `logoInBase64`                  | `data:image/…` URL `string` | `""` (no logo)                                        |                                                                 |
-| `logoPath`                      | `string`                    | `""` (no logo)                                        |                                                                 |
-| `logoBackgroundColor`           | `string`                    | `""` (same as the QR code `backgroundColor` property) |                                                                 |
-| `logoPadding`                   | `number` (module unit)      | `1` "module unit"                                     | 1 logoPadding = 1 module unit                                   |
-| `logoSize`                      | `number` (percent)          | `15`% of the QR code size                             | Applied to `logoWidth` and `logoHeight` if they are not defined |
-| `logoWidth`                     | `number` (percent)          | Same as `logoSize` property                           | Percentage of the QR code width                                 |
-| `logoHeight`                    | `number` (percent)          | Same as `logoSize` property                           | Percentage of the QR code height                                |
-| `shouldWaitForLogo`             | `boolean`                   | `false`                                               |                                                                 |
-| `shouldRemoveModulesBehindLogo` | `boolean`                   | `true`                                                |                                                                 |
+| Property name | Type | Default value | Note |
+| - | - | - | - |
+| `logoInBase64` | `data:image/…` URL `string` | `""` (no logo) | |
+| `logoPath` | `string` | `""` (no logo) | |
+| `logoBackgroundColor` | `string` | `""` (same as the QR code `backgroundColor` property) | |
+| `logoPadding` | `number` (module unit) | `1` "module unit" | 1 logoPadding = 1 module unit |
+| `logoSize` | `number` (percent) | `15`% of the QR code size | Applied to `logoWidth` and `logoHeight` if they are not defined |
+| `logoWidth` | `number` (percent) | Same as `logoSize` property | Percentage of the QR code width |
+| `logoHeight` | `number` (percent) | Same as `logoSize` property | Percentage of the QR code height |
+| `shouldWaitForLogo` | `boolean` | `false` | |
+| `shouldRemoveModulesBehindLogo` | `boolean` | `true` | |
 
 ```svelte
 <!-- Local path -->
@@ -348,7 +352,7 @@ Set `logoInBase64` or `logoPath` to add a logo to the center of the QR code; it 
 <QRCode data="https://castlenine.io" logoPath="/logo/lightning.svg" logoSize={20} logoPadding={2} logoBackgroundColor="#ff0000" />
 ```
 
-![QR code with a lightning bolt logo in the center](https://github.com/Castlenine/svelte-qrcode/blob/v3/master/readme/sample-logo.svg?sanitize=true)
+![QR code with a lightning bolt logo in the center](https://github.com/Castlenine/svelte-qrcode/blob/master/readme/sample-logo.svg?sanitize=true)
 
 ### Accessibility and id
 
@@ -356,10 +360,10 @@ The SVG always has `role="img"` and an `aria-label`: the `title` property, or `"
 
 `id` sets the `id` of the rendered `<svg>` and prefixes its gradient ids (`<id>-gradient-…`), so codes with gradients on the same page need distinct ids. It must start with a letter followed by letters, digits, `_`, or `-` (at most 64 characters). Without `id`, the SVG has no `id` attribute and its gradient ids are derived from a deterministic hash.
 
-| Property name | Type     | Default value                        | Note                                              |
-| ------------- | -------- | ------------------------------------ | ------------------------------------------------- |
-| `title`       | `string` | `undefined` (`aria-label="QR code"`) | At most 512 characters                            |
-| `id`          | `string` | `undefined` (no `id` attribute)      | `^[A-Za-z][A-Za-z0-9_-]*$`, at most 64 characters |
+| Property name | Type | Default value | Note |
+| - | - | - | - |
+| `title` | `string` | `undefined` (`aria-label="QR code"`) | At most 512 characters |
+| `id` | `string` | `undefined` (no `id` attribute) | `^[A-Za-z][A-Za-z0-9_-]*$`, at most 64 characters |
 
 ```svelte
 <QRCode data="https://castlenine.io" title="Castlenine website" />
@@ -367,33 +371,31 @@ The SVG always has `role="img"` and an `aria-label`: the `title` property, or `"
 <QRCode id="qr-code-website" data="https://castlenine.io" />
 ```
 
+To point at a visible description, pass `aria-describedby` (see [SVG attributes](#svg-attributes)).
+
 ### Downloading the QR code
 
-Set `shouldGenerateDownloadUrl` to `true` and listen for the `downloadUrlGenerated` event (`event.detail` is `{ url, fileFormat }`) to get a download URL in the format set by `downloadUrlFileFormat` (`"svg"`, `"png"`, `"jpg"`, `"jpeg"`, or `"webp"`). Use it in an anchor tag whose `download` attribute sets the file name, including the extension matching `downloadUrlFileFormat`.
+Set `shouldGenerateDownloadUrl` to `true` and read the URL with `bind:downloadUrl` to download the QR code in the format set by `downloadUrlFileFormat` (`"svg"`, `"png"`, `"jpg"`, `"jpeg"`, or `"webp"`). Use it in an anchor tag whose `download` attribute sets the file name, including the extension matching `downloadUrlFileFormat`. `onDownloadUrlGenerated` (`{ url, fileFormat }`) is also called with every new URL.
 
-- The download URL is a `blob:` URL for every format. The previous URL is revoked when a new one is dispatched, when a later generation fails, and when the component is destroyed, so always use the latest URL and never cache old ones.
-- If the URL cannot be generated, the `downloadUrlGenerationFailed` event fires with the error message. This includes browsers that cannot encode the requested format, such as Safari with `"webp"`.
+- The download URL is a `blob:` URL for every format. `downloadUrl` is `undefined` until the component issues a URL, and the component only writes it after issuing one.
+- The previous URL is revoked when a new one is issued, when a later generation fails, when `shouldGenerateDownloadUrl` is turned off, and when the component is destroyed. A failed generation and turning `shouldGenerateDownloadUrl` off also reset `downloadUrl` to `undefined`, so always use the latest URL and never cache old ones.
+- If the URL cannot be generated, `onDownloadUrlGenerationFailed` is called with the error message. This includes browsers that cannot encode the requested format, such as Safari with `"webp"`.
 - Raster formats (`"png"`, `"jpg"`, `"jpeg"`, `"webp"`) need a browser, and they also work with `isResponsive`.
 
-| Property name               | Type                                          | Default value |
-| --------------------------- | --------------------------------------------- | ------------- |
-| `shouldGenerateDownloadUrl` | `boolean`                                     | `false`       |
-| `downloadUrlFileFormat`     | `"svg"`, `"png"`, `"jpg"`, `"jpeg"`, `"webp"` | `"svg"`       |
+| Property name | Type | Default value | Note |
+| - | - | - | - |
+| `shouldGenerateDownloadUrl` | `boolean` | `false` | |
+| `downloadUrlFileFormat` | `"svg"`, `"png"`, `"jpg"`, `"jpeg"`, `"webp"` | `"svg"` | |
+| `downloadUrl` | `string` | `undefined` | Bindable and read-only: set by the component, never by you |
 
 ```svelte
 <script lang="ts">
   import QRCode from "@castlenine/svelte-qrcode";
-  import type { DownloadUrlGeneratedDetail } from "@castlenine/svelte-qrcode";
 
-  let downloadUrl = "";
+  let downloadUrl = $state<string>();
 
-  function handleDownloadUrlGenerated(event: CustomEvent<DownloadUrlGeneratedDetail>) {
-    downloadUrl = event.detail.url;
-  }
-
-  function handleDownloadUrlGenerationFailed(event: CustomEvent<string>) {
-    downloadUrl = "";
-    console.error(event.detail);
+  function handleDownloadUrlGenerationFailed(message: string) {
+    console.error(message);
   }
 </script>
 
@@ -402,8 +404,8 @@ Set `shouldGenerateDownloadUrl` to `true` and listen for the `downloadUrlGenerat
   logoPath="/logo/lightning.svg"
   downloadUrlFileFormat="png"
   shouldGenerateDownloadUrl
-  on:downloadUrlGenerated={handleDownloadUrlGenerated}
-  on:downloadUrlGenerationFailed={handleDownloadUrlGenerationFailed}
+  bind:downloadUrl
+  onDownloadUrlGenerationFailed={handleDownloadUrlGenerationFailed}
 />
 
 {#if downloadUrl}
@@ -411,15 +413,17 @@ Set `shouldGenerateDownloadUrl` to `true` and listen for the `downloadUrlGenerat
 {/if}
 ```
 
-## Events
+## Callback props
 
-| Event name                    | `event.detail`                            | Fired when                                                                                                                               |
-| ----------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `qrCodeGenerated`             | `{ version, errorCorrectionLevel, mode }` | A QR code is rendered (once per new result); the detail is the encoding actually used                                                    |
-| `qrCodeRegeneratedWithLogo`   | `{ version, errorCorrectionLevel, mode }` | Instead of `qrCodeGenerated`, for the first render that includes the logo loaded from `logoPath`                                         |
-| `qrCodeGenerationFailed`      | `string` (error message)                  | The QR code could not be generated                                                                                                       |
-| `downloadUrlGenerated`        | `{ url, fileFormat }`                     | A download URL is generated, when `shouldGenerateDownloadUrl` is `true`                                                                  |
-| `downloadUrlGenerationFailed` | `string` (error message)                  | The download URL could not be generated, or the QR code generation failed after a download URL was dispatched (that URL is then revoked) |
+The component reports its outcomes through callback props. Each one receives its value directly (there is no `event.detail`).
+
+| Callback prop | Argument | Called when |
+| - | - | - |
+| `onQrCodeGenerated` | `{ version, errorCorrectionLevel, mode }` | A QR code is rendered (once per new result); the argument is the encoding actually used |
+| `onQrCodeRegeneratedWithLogo` | `{ version, errorCorrectionLevel, mode }` | Instead of `onQrCodeGenerated`, for the first render that includes the logo loaded from `logoPath` |
+| `onQrCodeGenerationFailed` | `string` (error message) | The QR code could not be generated |
+| `onDownloadUrlGenerated` | `{ url, fileFormat }` | A download URL is generated, when `shouldGenerateDownloadUrl` is `true` |
+| `onDownloadUrlGenerationFailed` | `string` (error message) | The download URL could not be generated, or the QR code generation failed after a download URL was issued (that URL is then revoked) |
 
 `version` is the resolved type number (1–40), and `mode` is `"numeric"`, `"alphanumeric"`, or `"byte"`.
 
@@ -428,59 +432,109 @@ Set `shouldGenerateDownloadUrl` to `true` and listen for the `downloadUrlGenerat
   import QRCode from "@castlenine/svelte-qrcode";
   import type { QrCodeGeneratedDetail } from "@castlenine/svelte-qrcode";
 
-  function handleQrCodeGenerated(event: CustomEvent<QrCodeGeneratedDetail>) {
-    console.info(`QR code version ${event.detail.version}, level ${event.detail.errorCorrectionLevel}`);
+  function handleQrCodeGenerated({ version, errorCorrectionLevel }: QrCodeGeneratedDetail) {
+    console.info(`QR code version ${version}, level ${errorCorrectionLevel}`);
   }
 
-  function handleQrCodeGenerationFailed(event: CustomEvent<string>) {
-    console.error(event.detail);
+  function handleQrCodeGenerationFailed(message: string) {
+    console.error(message);
   }
 </script>
 
 <QRCode
   data="https://castlenine.io"
-  on:qrCodeGenerated={handleQrCodeGenerated}
-  on:qrCodeRegeneratedWithLogo={handleQrCodeGenerated}
-  on:qrCodeGenerationFailed={handleQrCodeGenerationFailed}
+  onQrCodeGenerated={handleQrCodeGenerated}
+  onQrCodeRegeneratedWithLogo={handleQrCodeGenerated}
+  onQrCodeGenerationFailed={handleQrCodeGenerationFailed}
 />
 ```
 
 ### Error handling
 
-Invalid props never throw. Instead, `qrCodeGenerationFailed` fires with the error message, for example when:
+Invalid props never throw. Instead, `onQrCodeGenerationFailed` is called with the error message, for example when:
 
 - `data` is empty, too long for a QR code, or contains a lone UTF-16 surrogate character;
 - `typeNumber` is too small for the data;
 - `id`, `title`, `size`, `width`, `height`, a shape, a gradient, or `logoInBase64` (not a `data:image/…` URL) is invalid.
 
-An invalid `downloadUrlFileFormat` fires `downloadUrlGenerationFailed` instead. Both failures are also logged with `console.error`. A failed `logoPath` fetch fires no event: the QR code renders without the logo (see [Centered logo](#centered-logo)).
+An invalid `downloadUrlFileFormat` calls `onDownloadUrlGenerationFailed` instead. Both failures are also logged with `console.error`. A failed `logoPath` fetch calls no callback: the QR code renders without the logo (see [Centered logo](#centered-logo)). To show a message in place of a code that failed, use the [`failed` snippet](#snippets).
+
+## Snippets
+
+| Snippet | Argument | Rendered |
+| - | - | - |
+| `loading` | | Instead of the QR code while `shouldWaitForLogo` hides it, until the `logoPath` logo has loaded (or failed to load) |
+| `failed` | `string` (error message) | Instead of the QR code when the generation fails |
+
+```svelte
+<QRCode data="https://castlenine.io" logoPath="/logo/lightning.svg" shouldWaitForLogo>
+  {#snippet loading()}
+    <p>Loading the QR code…</p>
+  {/snippet}
+
+  {#snippet failed(message)}
+    <p>The QR code could not be generated: {message}</p>
+  {/snippet}
+</QRCode>
+```
+
+## SVG attributes
+
+Any attribute that is not a property of the component (`class`, `style`, `data-*`, `aria-describedby`, event handlers such as `onclick`, …) is forwarded to the rendered `<svg>`. The attributes the component sets itself always win: `id`, `role="img"`, `aria-label`, `xmlns`, `version`, `width`, `height`, and `viewBox`.
+
+```svelte
+<QRCode data="https://castlenine.io" class="qr-code" data-testid="website-qr-code" aria-describedby="qr-code-hint" />
+
+<p id="qr-code-hint">Scan the code to open the Castlenine website.</p>
+```
 
 ## Styling
 
-The published component has no styles of its own: style it through the CSS classes of the rendered SVG elements.
+The published component has no styles of its own: pass a `class` (or `style`) to the rendered `<svg>` (see [SVG attributes](#svg-attributes)), and style its elements through their CSS classes.
 
-| CSS class                       |
-| ------------------------------- |
-| `svelte-qrcode-background`      |
-| `svelte-qrcode-anchors`         |
-| `svelte-qrcode-anchor-outer`    |
-| `svelte-qrcode-anchor-inner`    |
-| `svelte-qrcode-module`          |
+| CSS class |
+| - |
+| `svelte-qrcode-background` |
+| `svelte-qrcode-anchors` |
+| `svelte-qrcode-anchor-outer` |
+| `svelte-qrcode-anchor-inner` |
+| `svelte-qrcode-module` |
 | `svelte-qrcode-logo-background` |
-| `svelte-qrcode-logo`            |
+| `svelte-qrcode-logo` |
 
 Each anchor is a `<g>` group with a `data-position` attribute (`"top-left"`, `"top-right"`, or `"bottom-left"`) that holds its frame and ball paths, so you can style one anchor on its own, for example with `[data-position="top-left"] .svelte-qrcode-anchor-outer`.
+
+The `<svg>` belongs to the component, so the scoped `<style>` block of the parent component does not reach it: use a global stylesheet or `:global(…)`.
+
+```svelte
+<div class="qr-code-wrapper">
+  <QRCode data="https://castlenine.io" class="qr-code" />
+</div>
+
+<style>
+  .qr-code-wrapper :global(.qr-code) {
+    border-radius: 8px;
+  }
+
+  .qr-code-wrapper :global(.svelte-qrcode-module) {
+    opacity: 0.9;
+  }
+</style>
+```
 
 ## Exports
 
 Besides the component (the default export, also exported as `QRCode`), the package exports:
 
-| Export                                                                                                                                                                                                                                                                                              | Description                                                     |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `DEFAULT_QR_CODE_PROPS`                                                                                                                                                                                                                                                                             | Frozen object with the default value of every optional property |
-| `SHAPES`, `MODULES_SHAPES`, `ANCHORS_OUTER_SHAPES`, `ANCHORS_INNER_SHAPES`                                                                                                                                                                                                                          | Every accepted shape name, per layer                            |
-| `DOWNLOAD_FILE_FORMATS`                                                                                                                                                                                                                                                                             | Every accepted `downloadUrlFileFormat` value                    |
-| Types: `QrCodeDefaultProps`, `Shape`, `ModulesShape`, `AnchorsOuterShape`, `AnchorsInnerShape`, `Gradient`, `GradientColorStop`, `AnchorsColors`, `AnchorColors`, `ErrorCorrectionLevel`, `EncodingMode`, `TypeNumber`, `DownloadFileFormat`, `QrCodeGeneratedDetail`, `DownloadUrlGeneratedDetail` | TypeScript types of the properties and event details            |
+| Export | Description |
+| - | - |
+| `DEFAULT_QR_CODE_PROPS` | Frozen object with the default value of every optional property |
+| `SHAPES`, `MODULES_SHAPES`, `ANCHORS_OUTER_SHAPES`, `ANCHORS_INNER_SHAPES` | Every accepted shape name, per layer |
+| `DOWNLOAD_FILE_FORMATS` | Every accepted `downloadUrlFileFormat` value |
+| Types: `QrCodeProps`, `QrCodeDefaultProps`, `Shape`, `ModulesShape`, `AnchorsOuterShape`, `AnchorsInnerShape`, `Gradient`, `GradientColorStop`, `AnchorsColors`, `AnchorColors`, `ErrorCorrectionLevel`, `EncodingMode`, `TypeNumber`, `DownloadFileFormat` | TypeScript types of the component props and their values |
+| Types: `QrCodeGeneratedCallback`, `QrCodeGenerationFailedCallback`, `DownloadUrlGeneratedCallback`, `DownloadUrlGenerationFailedCallback`, `QrCodeGeneratedDetail`, `DownloadUrlGeneratedDetail` | TypeScript types of the callback props and their arguments |
+
+The types also resolve with the TypeScript `moduleResolution` settings `"node16"` and `"nodenext"`.
 
 ```svelte
 <script lang="ts">
@@ -504,49 +558,59 @@ Sample URL for a John Doe user on the Acme app:
 <QRCode data="otpauth://totp/ACME%20Co:john.doe@email.com?secret=HXDMVJECJJWSRB3HWIZR4IFUGFTMXBOZ&issuer=ACME%20Co&algorithm=SHA1&digits=6&period=30" />
 ```
 
-![QR code encoding a TOTP URL](https://github.com/Castlenine/svelte-qrcode/blob/v3/master/readme/sample-totp.svg?sanitize=true)
+![QR code encoding a TOTP URL](https://github.com/Castlenine/svelte-qrcode/blob/master/readme/sample-totp.svg?sanitize=true)
+
+## Migrating from v3
+
+Version 4.0.0 requires Svelte 5 (`5.25.6` or later); Svelte 3 and 4 projects keep using v3 (`@castlenine/svelte-qrcode@legacy`). Every property keeps its name and default value, and the rendered SVG is identical to v3 for the same props.
+
+The events are now callback props, which receive the former `event.detail` directly. `on:` directives no longer work, including in Svelte 5 components that still use the legacy (non-runes) syntax.
+
+| v3 event | v4 callback prop | Argument |
+| - | - | - |
+| `on:qrCodeGenerated` | `onQrCodeGenerated` | `{ version, errorCorrectionLevel, mode }` |
+| `on:qrCodeRegeneratedWithLogo` | `onQrCodeRegeneratedWithLogo` | `{ version, errorCorrectionLevel, mode }` |
+| `on:qrCodeGenerationFailed` | `onQrCodeGenerationFailed` | `string` (error message) |
+| `on:downloadUrlGenerated` | `onDownloadUrlGenerated` | `{ url, fileFormat }` |
+| `on:downloadUrlGenerationFailed` | `onDownloadUrlGenerationFailed` | `string` (error message) |
+
+```svelte
+<!-- v3 -->
+<QRCode data="https://castlenine.io" on:qrCodeGenerated={(event) => console.info(event.detail.version)} />
+
+<!-- v4 -->
+<QRCode data="https://castlenine.io" onQrCodeGenerated={(detail) => console.info(detail.version)} />
+```
+
+Other changes:
+
+- `bind:downloadUrl` exposes the current download URL, so a handler that only stores the URL from `downloadUrlGenerated` can be replaced by a binding (see [Downloading the QR code](#downloading-the-qr-code)).
+- Turning `shouldGenerateDownloadUrl` off now revokes the current download URL (v3 kept it until the component was destroyed).
+- New: the [`loading` and `failed` snippets](#snippets), [attributes forwarded to the `<svg>`](#svg-attributes) (including `class`), and the `QrCodeProps` and callback types (see [Exports](#exports)).
+
+See the [changelog](CHANGELOG.md) for the full list of changes.
 
 ## Migrating from v2
 
-Version 3.0.0 adds shapes, gradients, per-anchor colors, and accessibility support, and fixes the raster download with `isResponsive`, rounded and custom shapes, reactivity, and logo scannability. Some properties have been renamed or removed:
+Version 3.0.0 renamed or removed some properties; the v4 names below also apply when upgrading from v2 directly. Then follow [Migrating from v3](#migrating-from-v3).
 
-| Old property name            | New property name                                                 | Note                                                                                                                                                       |
-| ---------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `isJoin`                     | _Removed_                                                         | The modules are always one `<path>`, and each anchor is a `<g>` group with one frame `<path>` and one ball `<path>`: fast, and every shape and color works |
-| `haveBackgroundRoundedEdges` | `hasBackgroundRoundedEdges`                                       |                                                                                                                                                            |
-| `haveGappedModules`          | `hasGappedModules`                                                |                                                                                                                                                            |
-| `waitForLogo`                | `shouldWaitForLogo`                                               |                                                                                                                                                            |
-| `dispatchDownloadUrl`        | `shouldGenerateDownloadUrl`                                       |                                                                                                                                                            |
-| `shape`                      | `shape`, `modulesShape`, `anchorsOuterShape`, `anchorsInnerShape` | `shape` accepts `"square"`, `"rounded"`, `"extra-rounded"`, `"circle"`, `"leaf"`; each layer can now be set on its own                                     |
+| v2 property name | v3 and v4 property name | Note |
+| - | - | - |
+| `isJoin` | _Removed_ | The modules are always one `<path>`, and each anchor is a `<g>` group with one frame `<path>` and one ball `<path>`: fast, and every shape and color works |
+| `haveBackgroundRoundedEdges` | `hasBackgroundRoundedEdges` | |
+| `haveGappedModules` | `hasGappedModules` | |
+| `waitForLogo` | `shouldWaitForLogo` | |
+| `dispatchDownloadUrl` | `shouldGenerateDownloadUrl` | |
+| `shape` | `shape`, `modulesShape`, `anchorsOuterShape`, `anchorsInnerShape` | `shape` accepts `"square"`, `"rounded"`, `"extra-rounded"`, `"circle"`, `"leaf"`; each layer can now be set on its own |
 
-| Event                         | Change                                                                            |
-| ----------------------------- | --------------------------------------------------------------------------------- |
-| `qrCodeGenerated`             | `event.detail` is now `{ version, errorCorrectionLevel, mode }`                   |
-| `qrCodeRegeneratedWithLogo`   | `event.detail` is now `{ version, errorCorrectionLevel, mode }`                   |
-| `downloadUrlGenerated`        | `event.detail` is now `{ url, fileFormat }` (`fileFormat` added)                  |
-| `downloadUrlGenerationFailed` | New: the download URL could not be generated; `event.detail` is the error message |
-
-The CSS classes are now prefixed `svelte-qrcode-*` (`anchors`, `anchor-outer`, `anchor-inner`, and `module` keep their name after the prefix); see [Styling](#styling) for the full list.
-
-Other behavior changes:
-
-- `data` is now required (it has no default value); empty data fails the generation with `qrCodeGenerationFailed`.
-- `errorCorrectionLevel` defaults to `"H"` when a logo is set, otherwise to `"M"`.
-- `typeNumber` is now honored (v2 ignored it); the generation fails when the data does not fit the requested type number.
-- No UTF-8 byte order mark (BOM) is prepended by default (v2 always prepended one for non-ASCII data); set `shouldPrependUtf8Bom` to restore it.
-- Raster download URLs are `blob:` URLs, like SVG ones (v2 used data URLs); they are revoked when replaced and when the component is destroyed.
-- `padding` may be `0` (v2 clamped it to `1`).
-- An invalid `size`, `width`, or `height` fails the generation instead of silently becoming `256`.
-- The mask pattern is selected as specified by ISO/IEC 18004, so v3 output differs pixel-wise from v2 while staying standard-compliant.
-
-See the [changelog](CHANGELOG.md) for the full list of changes.
+Version 3.0.0 also changed the event details, the CSS class names (now prefixed `svelte-qrcode-*`), and several behaviors (required `data`, honored `typeNumber`, no default UTF-8 byte order mark, `blob:` raster download URLs, ISO/IEC 18004 mask selection, and more). See the [v3 migration guide](https://github.com/Castlenine/svelte-qrcode/blob/v3/master/README.md#migrating-from-v2) and the [changelog](CHANGELOG.md#300---2026-12-07) for the details.
 
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md).
 
-[npm]: https://www.npmjs.com/package/@castlenine/svelte-qrcode/v/3.0.1
-[npm.badge]: https://img.shields.io/badge/npm-v3.0.1-cb3837?logo=npm
+[npm]: https://www.npmjs.com/package/@castlenine/svelte-qrcode/v/4.0.0
+[npm.badge]: https://img.shields.io/badge/npm-v4.0.0-cb3837?logo=npm
 [download]: https://www.npmjs.com/package/@castlenine/svelte-qrcode
 [download.badge]: https://img.shields.io/npm/d18m/@castlenine/svelte-qrcode
 [contribution]: https://github.com/Castlenine/svelte-qrcode

@@ -8,7 +8,7 @@ Whether you are reporting a bug, suggesting a feature, or submitting a pull requ
 
 | Requirement | Version | Notes |
 | - | - | - |
-| [Node.js](https://nodejs.org/) | v24.15+ or v26+ | Enforced by `devEngines` in `package.json` (`.nvmrc` pins the exact version for `nvm use`); consumers of the published component only need `svelte ^3.54.0 \|\| ^4.0.0` |
+| [Node.js](https://nodejs.org/) | v24.15+ or v26+ | Enforced by `devEngines` in `package.json` (`.nvmrc` pins the exact version for `nvm use`); consumers of the published component only need `svelte ^5.25.6` |
 | [pnpm](https://pnpm.io/) | 11.0.0+ | Enforced by `devEngines` in `package.json` — install it yourself, it is not auto-downloaded; use `pnpm install`, never `npm install` or `yarn install` |
 
 `pnpm-workspace.yaml` sets `engineStrict: true` and `minimumReleaseAge: 2880`, so a newly published dependency version cannot be installed until it is two days old.
@@ -29,7 +29,7 @@ Whether you are reporting a bug, suggesting a feature, or submitting a pull requ
    pnpm install
    ```
 
-   `pnpm install` generates the SvelteKit types and installs the git hooks — no extra step required. Two dependency install scripts do it, both allowed through `allowBuilds` in `pnpm-workspace.yaml`: `@sveltejs/kit`'s `postinstall` runs `svelte-kit sync`, and `lefthook`'s `postinstall` runs `lefthook install` (skipped when `CI` is set). Both are excluded from pnpm's side-effects cache, so they run in every clone. If the hooks are missing, run `pnpm exec lefthook install`; if `.svelte-kit/` is missing, run `pnpm exec svelte-kit sync`.
+   `pnpm install` generates the SvelteKit types and installs the git hooks — no extra step required. The project's `prepare` script runs `svelte-kit sync`, and `lefthook`'s `postinstall` runs `lefthook install` (skipped when `CI` is set). `lefthook` is the only dependency allowed to run install scripts (`allowBuilds` in `pnpm-workspace.yaml`), and it is excluded from pnpm's side-effects cache, so its hook install runs in every clone. If the hooks are missing, run `pnpm exec lefthook install`; if `.svelte-kit/` is missing, run `pnpm exec svelte-kit sync`.
 
 4. Run the type check, tests, and build to verify your setup:
 
@@ -60,9 +60,9 @@ The published package is built from `src/lib/` into `dist/`:
 
 The demo is never published: `src/routes/` holds the playground (`/`) and `/gallery` (every shape plus the sample codes), with shared demo components in `src/components/`. Test helpers live in `src/test-helpers/`.
 
-Code under `src/` never imports with `../`: use SvelteKit's `$lib` or one of the aliases defined in `svelte.config.js` — `$components`, `$playground`, `$shared`, `$test-helpers`, `$routes` — and keep same-folder imports relative (`./`). Inside `src/lib/`, only `$lib` is allowed (plus `$test-helpers` in test files); ESLint enforces it.
+Code under `src/` never imports with `../`: use one of the Node `#` subpath imports defined in the `imports` field of `package.json` — `#lib/…`, `#components/…`, `#playground/…`, `#shared/…`, `#test-helpers/…`, `#routes/…` — and keep same-folder imports relative (`./`). Every import path is fully specified, with its `.js` or `.svelte` extension (for example `#lib/qrcode/build.js` for `build.ts`). Inside `src/lib/`, only `#lib` is allowed (plus `#test-helpers` in test files); ESLint enforces it.
 
-The component is written in **Svelte 4** syntax (`export let` props, `$:` reactive statements, slots, `createEventDispatcher`). Because `dist/` ships `.svelte` source that each consumer compiles with their own Svelte version, contributions must stay valid across the whole `svelte ^3.54.0 || ^4.0.0` peer range — no runes, snippets, or other Svelte 5-only APIs. v4, written for Svelte 5, lives on `master` / `development`.
+The component is written in **Svelte 5** runes only — runes mode is forced for every project file (`compilerOptions.runes`) — and the demo runs on **SvelteKit 3**, configured in `vite.config.ts` (there is no `svelte.config.js`). Because `dist/` ships `.svelte` source that each consumer compiles with their own Svelte 5, code in `src/lib/` must stay valid from the `svelte ^5.25.6` peer floor up: ESLint rejects Svelte APIs newer than 5.25.6 there, and using one means raising the peer floor in the same change. The v3 line (Svelte 3 and 4) lives on `v3/development` / `v3/master` (npm dist-tag `legacy`).
 
 If your change alters the published props or the component's behavior, update the [README](README.md) (and the `readme/*.svg` samples when the rendered output changes) and add an entry to the [CHANGELOG](CHANGELOG.md) in the same pull request.
 
@@ -70,15 +70,15 @@ If your change alters the published props or the component's behavior, update th
 
 1. Create a branch from the development branch of the release line you target:
 
-   | Base branch      | Use for                         |
-   | ---------------- | ------------------------------- |
-   | `development`    | v4, current version (Svelte 5)  |
+   | Base branch | Use for |
+   | - | - |
+   | `development` | v4, current version (Svelte 5) |
    | `v3/development` | v3, legacy support (Svelte 3/4) |
 
 2. Make your changes, adding or updating tests as needed:
    - `pnpm test` runs Vitest once. Tests are colocated with the source:
      - `*.test.ts` run in Node: encoder test vectors and capacities, renderer geometry, and scannability checks that rasterize the SVG with resvg and decode it with ZXing.
-     - `*.svelte.test.ts` run in jsdom with `@testing-library/svelte` and cover the component, the download and logo-fetch helpers, and browser-only demo code.
+     - `*.svelte.test.ts` run in jsdom with `@testing-library/svelte` and cover the component, the download and logo-fetch helpers, and browser-only demo code. Update props with `rerender` and assert callback props with `vi.fn()` spies: a Svelte 5 component has no `$set` or `$on`.
    - `pnpm test:watch` runs Vitest in watch mode; `pnpm test:coverage` adds v8 coverage.
 3. For visual or shape changes, open the demo's `/gallery` page (`pnpm dev`) and scan the codes with real phones — the iOS camera and an Android scanner app. Name the devices you used in your pull request.
 4. Push your branch and open a pull request against the development branch you branched from: `development` (v4) or `v3/development` (v3).
@@ -145,9 +145,9 @@ Before opening a pull request, also run `pnpm package` — it builds the package
 
 - Target the correct branch:
 
-  | Branch           | Use for                         |
-  | ---------------- | ------------------------------- |
-  | `development`    | v4, current version (Svelte 5)  |
+  | Branch | Use for |
+  | - | - |
+  | `development` | v4, current version (Svelte 5) |
   | `v3/development` | v3, legacy support (Svelte 3/4) |
 
 - Use a descriptive title following the commit convention format (e.g., `feat: add rounded anchor shape`).

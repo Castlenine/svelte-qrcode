@@ -20,9 +20,10 @@ body:
     id: proposed-solution
     attributes:
       label: Proposed Solution
-      description: Describe how you envision this feature working. A sketch of the new prop or event API is encouraged.
+      description:
+        Describe how you envision this feature working. A sketch of the new prop or callback prop API is encouraged.
       placeholder: |
-        <QRCode data="https://example.com" newProp="value" on:newEvent={handleNewEvent} />
+        <QRCode data="https://example.com" newProp="value" onNewEvent={handleNewEvent} />
       render: svelte
     validations:
       required: true

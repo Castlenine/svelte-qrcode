@@ -37,7 +37,7 @@ This list covers the common types — see the full [Allowed Commit Types](../CON
 - [ ] `pnpm lint` passes
 - [ ] `pnpm package` succeeds (`svelte-package` + `publint`)
 - [ ] `README.md` and `CHANGELOG.md` updated when props or behavior change
-- [ ] Svelte 4 syntax only, valid across the `svelte ^3.54.0 || ^4.0.0` peer range (no runes or snippets)
+- [ ] Svelte 5 runes only; `src/lib/` uses only APIs available at the `svelte ^5.25.6` peer floor (`pnpm lint` enforces it)
 - [ ] Rendering changed: the demo `/gallery` codes were scanned with real devices (list them below)
 - [ ] Breaking changes are documented (if applicable)
 
