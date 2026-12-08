@@ -2,7 +2,7 @@
 
 # `@castlenine/svelte-qrcode`
 
-[![npm.badge]][npm] [![download.badge]][download] [![demo.badge]][demo] [![contribution.badge]][contribution]
+[![npm.badge]][npm] [![download.badge]][download] [![contribution.badge]][contribution] [![demo.badge]][demo]
 
 QR Code generator for Svelte & SvelteKit, with no dependencies
 </div>
@@ -508,7 +508,7 @@ Sample URL for a John Doe user on the Acme app:
 
 ## Migrating from v2
 
-Version 3.0.0 adds shapes, gradients, per-anchor colors, and accessibility support, and fixes the raster download with `isResponsive` ([#4][issue-4]), rounded and custom shapes ([#6][issue-6]), reactivity ([#7][issue-7]), and logo scannability ([#8][issue-8]). Some properties have been renamed or removed:
+Version 3.0.0 adds shapes, gradients, per-anchor colors, and accessibility support, and fixes the raster download with `isResponsive`, rounded and custom shapes, reactivity, and logo scannability. Some properties have been renamed or removed:
 
 | Old property name            | New property name                                                 | Note                                                                                                                                                       |
 | ---------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -545,16 +545,12 @@ See the [changelog](CHANGELOG.md) for the full list of changes.
 
 See [CHANGELOG.md](CHANGELOG.md).
 
-[npm]: https://www.npmjs.com/package/@castlenine/svelte-qrcode
-[npm.badge]: https://img.shields.io/npm/v/@castlenine/svelte-qrcode
+[npm]: https://www.npmjs.com/package/@castlenine/svelte-qrcode/v/3.0.1
+[npm.badge]: https://img.shields.io/badge/npm-v3.0.1-cb3837?logo=npm
 [download]: https://www.npmjs.com/package/@castlenine/svelte-qrcode
 [download.badge]: https://img.shields.io/npm/d18m/@castlenine/svelte-qrcode
+[contribution]: https://github.com/Castlenine/svelte-qrcode
+[contribution.badge]: https://img.shields.io/badge/contributions-welcome-green
 [demo]: https://svelte-qrcode.castlenine.io
 [demo.badge]: https://img.shields.io/static/v1?label=&message=Live+demo&logo=svelte&logoColor=fff&color=ff3e00
 [gallery]: https://svelte-qrcode.castlenine.io/gallery
-[contribution]: https://github.com/Castlenine/svelte-qrcode
-[contribution.badge]: https://img.shields.io/badge/contributions-welcome-green
-[issue-4]: https://github.com/Castlenine/svelte-qrcode/issues/4
-[issue-6]: https://github.com/Castlenine/svelte-qrcode/issues/6
-[issue-7]: https://github.com/Castlenine/svelte-qrcode/issues/7
-[issue-8]: https://github.com/Castlenine/svelte-qrcode/issues/8
