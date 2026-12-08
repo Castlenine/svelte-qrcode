@@ -1,26 +1,35 @@
 # Node modules
-node_modules
+node_modules/
 
-# Outputs
-.svelte-kit
-.vite
-/dist
+# Output
+/.svelte-kit/
+/.vite/
 
-# Test results folders (Playwright & Vitest)
-/test-results
-/test-results-vitest
+# Build output (`build/` from `vite build`, `dist/` from `svelte-package`)
+/build/
+/dist/
+
+# Vite
+/vite.config.js.timestamp-*
+/vite.config.ts.timestamp-*
+
+# Test results & coverage
+/coverage/
+/test-results/
+/test-results-vitest/
+/.vitest-attachments/
+/.vitest/
+__screenshots__/
 
 # Logs
+*-debug.log
 *.log
-*.logs
 *.log-*
 *.log.*
-*-debug.log
-## Ignore Vite log timestamp files
-vite.config.js.timestamp-*
-vite.config.ts.timestamp-*
+*.logs
+/logs/
 
-# Ignore backup & local files
+# Backup & local files
 *.backup
 *.backup.*
 *.bak
@@ -29,6 +38,22 @@ vite.config.ts.timestamp-*
 *.local.*
 *.local-backup
 *.local-backup.*
+/local-files/
+
+# Specific local files
+/TODO.local.md
+
+# Key files
+*.key
+*.key.*
+
+# Certificates
+*.pem
+*.pem.*
+
+# Env files
+.env
+.env.*
 
 # OS generated files
 # MacOS
@@ -36,9 +61,8 @@ vite.config.ts.timestamp-*
 # Windows
 Thumbs.db
 
-# Env files
-.env
-.env.*
-#! Exception
-!.env.example
-!.env.*.example
+# PNPM store
+/.pnpm-store/
+
+# ggshield
+/.cache_ggshield
