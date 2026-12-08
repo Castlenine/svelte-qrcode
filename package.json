@@ -1,7 +1,7 @@
 {
   "name": "@castlenine/svelte-qrcode",
   "description": "QR Code generator component for Svelte & SvelteKit, with no dependencies",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "license": "MIT",
   "author": {
     "name": "Alex Castlenine",
@@ -87,10 +87,8 @@
   "files": [
     "dist",
     "!dist/**/*.test.*",
-    "!dist/**/*.spec.*",
     "src/lib",
-    "!src/lib/**/*.test.*",
-    "!src/lib/**/*.spec.*"
+    "!src/lib/**/*.test.*"
   ],
   "peerDependencies": {
     "svelte": "^5.25.6"

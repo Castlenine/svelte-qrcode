@@ -98,10 +98,11 @@ const NO_SINGLE_QUOTED_DOUBLE_QUOTE = {
 const MODULE_SPECIFIER_SELECTOR =
 	":matches(ImportDeclaration, ExportNamedDeclaration, ExportAllDeclaration, ImportExpression, TSExternalModuleReference, TSImportType, CallExpression[callee.object.name='vi'][callee.property.name=/^(?:mock|doMock|unmock|doUnmock|importActual|importMock)$/]) > Literal";
 
-// esquery regex literals end at the first `/`, so the slash is written as `\x2F`
-const RELATIVE_OR_SUBPATH_SPECIFIER = String.raw`^(?:\.\.?\x2F|#)`;
+// esquery regex literals end at the first `/`, so the slash is written as `\x2F`. Bare `.` and `..` count too
+const RELATIVE_OR_SUBPATH_SPECIFIER = String.raw`^(?:\.\.?(?:\x2F|$)|#)`;
 const TYPESCRIPT_EXTENSION = String.raw`\.[cm]?tsx?`;
-const FULLY_SPECIFIED_EXTENSION = String.raw`\.(?:js|svelte|json|css|svg)`;
+// Any file extension (`.js`, `.svelte`, `.png`, …); a `.ts` ending is reported by the second restriction instead
+const FULLY_SPECIFIED_EXTENSION = String.raw`\.[A-Za-z0-9]+`;
 const QUERY_SUFFIX = String.raw`(?:\?[^?]*)?$`;
 
 const FULLY_SPECIFIED_IMPORT_RESTRICTIONS = [
@@ -428,7 +429,7 @@ const CONFIGURATION = defineConfig(
 
 	// ─── Override: Test Files ─────────────────────────────────────────────────────
 	{
-		files: ["**/*.test.ts", "**/*.spec.ts"],
+		files: ["**/*.test.ts"],
 		rules: {
 			"sonarjs/cognitive-complexity": "off", // Test suites have deeply nested describe/it blocks and complex setup
 			"max-lines-per-function": "off", // Test functions are naturally long with multiple assertions and scenarios

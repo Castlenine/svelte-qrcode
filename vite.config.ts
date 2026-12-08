@@ -66,7 +66,7 @@ const CONFIGURATION = defineConfig({
 				test: {
 					name: "node",
 					environment: "node",
-					include: ["src/**/*.{test,spec}.ts"],
+					include: ["src/**/*.test.ts"],
 					exclude: [...TEST_EXCLUDE, "src/**/*.svelte.test.ts"],
 				},
 			},
