@@ -1,6 +1,6 @@
-import type { AnchorFills, Fill, RenderOptions } from "$lib/qrcode/render/svg";
-import type { AnchorPosition } from "$lib/qrcode/types";
-import type { QrMatrix } from "$lib/qrcode/encoder/encode";
+import type { AnchorFills, Fill, RenderOptions } from "$lib/qrcode/render/svg.js";
+import type { AnchorPosition } from "$lib/qrcode/types.js";
+import type { QrMatrix } from "$lib/qrcode/encoder/encode.js";
 
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";

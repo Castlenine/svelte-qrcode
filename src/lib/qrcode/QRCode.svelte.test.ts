@@ -1,6 +1,6 @@
 import type { ComponentProps } from "svelte";
-import type { FakeResponse, ImageLoadingStub } from "$test-helpers/browser-stubs";
-import type { Gradient } from "./types";
+import type { FakeResponse, ImageLoadingStub } from "$test-helpers/browser-stubs.js";
+import type { Gradient } from "./types.js";
 import type { Mock } from "vitest";
 
 import { tick } from "svelte";
@@ -8,7 +8,7 @@ import { tick } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/svelte";
 
-import PackageDefault from "$lib/index";
+import PackageDefault from "$lib/index.js";
 
 import QRCodeConsumer from "$test-helpers/QRCodeConsumer.svelte";
 import {
@@ -19,7 +19,7 @@ import {
 	stubFetch,
 	stubImageLoading,
 	stubObjectUrls,
-} from "$test-helpers/browser-stubs";
+} from "$test-helpers/browser-stubs.js";
 
 import QRCode from "./QRCode.svelte";
 

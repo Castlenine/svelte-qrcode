@@ -1,4 +1,4 @@
-import type { QrMatrix } from "$lib/qrcode/encoder/encode";
+import type { QrMatrix } from "$lib/qrcode/encoder/encode.js";
 
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { Resvg } from "@resvg/resvg-wasm";
 import { prepareZXingModule, readBarcodes } from "zxing-wasm/reader";
 
-import { ensureResvg, rasterize } from "./render-svg";
+import { ensureResvg, rasterize } from "./render-svg.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 

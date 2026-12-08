@@ -12,7 +12,7 @@ Usage:
 
 <script lang="ts">
 	import CopyButton from "./CopyButton.svelte";
-	import { highlightSvelteCode } from "./highlight-svelte-code";
+	import { highlightSvelteCode } from "./highlight-svelte-code.js";
 
 	/** Source code to display and copy. **Required.** */
 	export let code: string;

@@ -6,7 +6,7 @@ download URLs), each rendered by the component with fixed props. An index at the
 -->
 
 <script lang="ts">
-	import type { AnchorsColors, DownloadFileFormat, DownloadUrlGeneratedDetail, Gradient } from "$lib/index";
+	import type { AnchorsColors, DownloadFileFormat, DownloadUrlGeneratedDetail, Gradient } from "$lib/index.js";
 
 	import {
 		ANCHORS_INNER_SHAPES,
@@ -15,7 +15,7 @@ download URLs), each rendered by the component with fixed props. An index at the
 		MODULES_SHAPES,
 		QRCode,
 		SHAPES,
-	} from "$lib/index";
+	} from "$lib/index.js";
 
 	import {
 		LIGHTNING_LOGO_IN_BASE64,
@@ -23,7 +23,7 @@ download URLs), each rendered by the component with fixed props. An index at the
 		PACKAGE_NAME,
 		SAMPLE_DATA,
 		TOTP_DATA,
-	} from "$shared/sample-values";
+	} from "$shared/sample-values.js";
 	import PageHeader from "$shared/PageHeader.svelte";
 	import SampleCard from "$shared/SampleCard.svelte";
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { computeErrorCorrectionCodewords } from "./reed-solomon";
+import { computeErrorCorrectionCodewords } from "./reed-solomon.js";
 
 describe("computeErrorCorrectionCodewords", () => {
 	it('matches ISO/IEC 18004:2006 Annex I ("01234567", version 1-M)', () => {

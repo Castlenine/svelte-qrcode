@@ -7,7 +7,7 @@ Demo site shell: skip link, header with the site navigation, page content and fo
 <script lang="ts">
 	import { page } from "$app/stores";
 
-	import { GITHUB_URL, NPM_URL, PACKAGE_NAME } from "$shared/sample-values";
+	import { GITHUB_URL, NPM_URL, PACKAGE_NAME } from "$shared/sample-values.js";
 
 	const NAVIGATION_LINKS = [
 		{ href: "/", label: "Playground" },

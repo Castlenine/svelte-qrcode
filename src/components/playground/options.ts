@@ -9,11 +9,11 @@ import type {
 	ModulesShape,
 	Shape,
 	TypeNumber,
-} from "$lib/index";
+} from "$lib/index.js";
 
-import { DEFAULT_QR_CODE_PROPS } from "$lib/index";
+import { DEFAULT_QR_CODE_PROPS } from "$lib/index.js";
 
-import { LIGHTNING_LOGO_IN_BASE64, LIGHTNING_LOGO_PATH, SAMPLE_DATA, TOTP_DATA } from "$shared/sample-values";
+import { LIGHTNING_LOGO_IN_BASE64, LIGHTNING_LOGO_PATH, SAMPLE_DATA, TOTP_DATA } from "$shared/sample-values.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 

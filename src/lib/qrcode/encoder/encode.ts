@@ -8,10 +8,10 @@
  * The word "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
  */
 
-import type { EncodingMode, ErrorCorrectionLevel, TypeNumber } from "$lib/qrcode/types";
-import type { Segment } from "./segment";
+import type { EncodingMode, ErrorCorrectionLevel, TypeNumber } from "$lib/qrcode/types.js";
+import type { Segment } from "./segment.js";
 
-import { assertInvariant } from "$lib/qrcode/invariant";
+import { assertInvariant } from "$lib/qrcode/invariant.js";
 
 import {
 	ERROR_CORRECTION_LEVELS,
@@ -20,10 +20,10 @@ import {
 	getTotalCodewordCount,
 	MAX_VERSION,
 	MIN_VERSION,
-} from "./tables";
-import { appendBits, createSegment, getCharacterCountBitLength, MAX_DATA_LENGTH, MODE_INDICATORS } from "./segment";
-import { buildSymbolModules, getSymbolSize, isFinderPatternModule } from "./matrix";
-import { computeErrorCorrectionCodewords } from "./reed-solomon";
+} from "./tables.js";
+import { appendBits, createSegment, getCharacterCountBitLength, MAX_DATA_LENGTH, MODE_INDICATORS } from "./segment.js";
+import { buildSymbolModules, getSymbolSize, isFinderPatternModule } from "./matrix.js";
+import { computeErrorCorrectionCodewords } from "./reed-solomon.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 

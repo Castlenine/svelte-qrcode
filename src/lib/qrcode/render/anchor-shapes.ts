@@ -1,7 +1,7 @@
-import type { AnchorsInnerShape, AnchorsOuterShape } from "$lib/qrcode/types";
-import type { Box, CornerSizes, CornerStyle, Frame, Point } from "./path";
+import type { AnchorsInnerShape, AnchorsOuterShape } from "$lib/qrcode/types.js";
+import type { Box, CornerSizes, CornerStyle, Frame, Point } from "./path.js";
 
-import { assertInvariant } from "$lib/qrcode/invariant";
+import { assertInvariant } from "$lib/qrcode/invariant.js";
 
 import {
 	circlePath,
@@ -12,8 +12,8 @@ import {
 	polygonPath,
 	rectanglePath,
 	roundedDiscPath,
-} from "./path";
-import { hashIntegerPair, hashToRange } from "./hash";
+} from "./path.js";
+import { hashIntegerPair, hashToRange } from "./hash.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 

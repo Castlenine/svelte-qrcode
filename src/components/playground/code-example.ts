@@ -1,8 +1,8 @@
-import type { PlaygroundQrCodeProps } from "./options";
+import type { PlaygroundQrCodeProps } from "./options.js";
 
-import { DEFAULT_QR_CODE_PROPS } from "$lib/index";
+import { DEFAULT_QR_CODE_PROPS } from "$lib/index.js";
 
-import { PACKAGE_NAME } from "$shared/sample-values";
+import { PACKAGE_NAME } from "$shared/sample-values.js";
 
 type PropName = keyof PlaygroundQrCodeProps;
 

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { keyboardScrollable } from "./keyboard-scrollable";
+import { keyboardScrollable } from "./keyboard-scrollable.js";
 // ─── Helpers ────────────────────────────────────────────────────────────────────
 
 interface Layout {

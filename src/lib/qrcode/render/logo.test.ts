@@ -1,12 +1,12 @@
-import type { ErrorCorrectionLevel } from "$lib/qrcode/types";
-import type { QrMatrix } from "$lib/qrcode/encoder/encode";
-import type { Raster } from "$test-helpers/render-svg";
-import type { RenderLogo, RenderOptions } from "./svg";
+import type { ErrorCorrectionLevel } from "$lib/qrcode/types.js";
+import type { QrMatrix } from "$lib/qrcode/encoder/encode.js";
+import type { Raster } from "$test-helpers/render-svg.js";
+import type { RenderLogo, RenderOptions } from "./svg.js";
 
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { ANCHOR_POSITIONS } from "$lib/qrcode/types";
-import { encodeQrCode } from "$lib/qrcode/encoder/encode";
+import { ANCHOR_POSITIONS } from "$lib/qrcode/types.js";
+import { encodeQrCode } from "$lib/qrcode/encoder/encode.js";
 
 import {
 	ensureResvg,
@@ -18,9 +18,9 @@ import {
 	parseSvg,
 	rasterize,
 	removeLogoLayer,
-} from "$test-helpers/render-svg";
+} from "$test-helpers/render-svg.js";
 
-import { renderQrCodeSvg } from "./svg";
+import { renderQrCodeSvg } from "./svg.js";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 

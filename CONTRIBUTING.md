@@ -60,7 +60,7 @@ The published package is built from `src/lib/` into `dist/`:
 
 The demo is never published: `src/routes/` holds the playground (`/`) and `/gallery` (every shape plus the sample codes), with shared demo components in `src/components/`. Test helpers live in `src/test-helpers/`.
 
-Code under `src/` never imports with `../`: use SvelteKit's `$lib` or one of the aliases defined in `svelte.config.js` — `$components`, `$playground`, `$shared`, `$test-helpers`, `$routes` — and keep same-folder imports relative (`./`). Inside `src/lib/`, only `$lib` is allowed (plus `$test-helpers` in test files); ESLint enforces it.
+Code under `src/` never imports with `../`: use SvelteKit's `$lib` or one of the aliases defined in `svelte.config.js` — `$components`, `$playground`, `$shared`, `$test-helpers`, `$routes` — and keep same-folder imports relative (`./`). Every import path is fully specified, with its `.js` or `.svelte` extension (for example `$lib/qrcode/build.js` for `build.ts`). Inside `src/lib/`, only `$lib` is allowed (plus `$test-helpers` in test files); ESLint enforces it.
 
 The component is written in **Svelte 4** syntax (`export let` props, `$:` reactive statements, slots, `createEventDispatcher`). Because `dist/` ships `.svelte` source that each consumer compiles with their own Svelte version, contributions must stay valid across the whole `svelte ^3.54.0 || ^4.0.0` peer range — no runes, snippets, or other Svelte 5-only APIs. v4, written for Svelte 5, lives on `master` / `development`.
 
@@ -93,30 +93,29 @@ This project uses [Conventional Commits](https://www.conventionalcommits.org/) e
 
 | Type | Description |
 | - | - |
-| `BREAKING-CHANGE` | A commit whose sole content is a backward-incompatible break; otherwise use `<type>!:` with a `BREAKING CHANGE:` footer |
 | `build` | Build pipeline and produced artifact: Vite/SvelteKit build config, `svelte-package` output, `publint`, build scripts |
 | `cherry-pick` | Hand-authored cherry-pick commit whose original message is not reused |
-| `chore` | Residual maintenance that fits no other type — never deps, config, or build |
+| `chore` | Residual maintenance fitting no other type — never deps, config, or build |
 | `ci` | Continuous integration and deployment configuration, workflow scripts, automation |
-| `comment` | Non-documentation inline comments (JSDoc and `@component` count as `docs`) |
-| `config` | Developer-tooling configuration that does not change the built artifact |
-| `deps` | Dependency additions, removals, or updates |
+| `comment` | Non-documentation inline comments (explanations, section banners); JSDoc and `@component` are docs |
+| `config` | Developer-tooling config that does not change the built artifact: linters, formatters, TypeScript, editor, git hooks, test runners |
+| `deps` | Add, update, or remove dependencies or the lockfile |
 | `design` | Visual change to the rendered component without new functionality: layout, colors, spacing, sample assets |
-| `docs` | Markdown documentation or in-code documentation (JSDoc, `@component`) |
+| `docs` | Markdown docs (README, CHANGELOG, CONTRIBUTING) or in-code docs (JSDoc, `@component`) |
 | `feat` | New user-facing functionality or capability |
-| `fix` | A bug fix or issue resolution |
-| `hotfix` | An urgent fix for a critical production issue on a release or production branch |
-| `merge` | Hand-authored merge commit; git's default merge messages bypass Commitlint |
+| `fix` | Bug fix of any urgency; security fixes use scope `security` (`fix(security): …`) |
+| `merge` | Hand-authored merge commit; git default merge messages bypass Commitlint |
 | `perf` | Performance optimization with no functional change |
 | `prune` | Removal of dead code, unused files, or obsolete assets with no replacement |
-| `refactor` | Code restructuring without behavior changes |
+| `refactor` | Restructuring without behavior change or new features |
 | `revert` | Undo of a previous commit |
-| `security` | Security vulnerability fixes or enhancements |
-| `style` | Code formatting only (not visual design — see `design`) |
+| `style` | Formatting only (whitespace, indentation, semicolons, code-style rules) — not visual design |
 | `temp` | Throwaway commit (debug toggles, scaffolding) dropped before merge |
 | `test` | New or fixed tests |
 | `version` | Project version or version-related metadata |
 | `wip` | Incomplete real work, squashed before merge |
+
+A breaking change uses any type with `!` before the colon (`feat!: …`, `refactor(lib)!: …`), optionally with a `BREAKING CHANGE: <description>` footer; there is no separate breaking-change type.
 
 ## Code Quality
 

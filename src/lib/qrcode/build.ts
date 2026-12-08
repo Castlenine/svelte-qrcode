@@ -9,13 +9,13 @@ import type {
 	ModulesShape,
 	Shape,
 	TypeNumber,
-} from "./types";
-import type { AnchorFills, Fill, RenderLogo, RenderOptions } from "./render/svg";
+} from "./types.js";
+import type { AnchorFills, Fill, RenderLogo, RenderOptions } from "./render/svg.js";
 
-import { SHAPES } from "./types";
-import { assertInvariant } from "./invariant";
-import { encodeQrCode } from "./encoder/encode";
-import { renderQrCodeSvg } from "./render/svg";
+import { SHAPES } from "./types.js";
+import { assertInvariant } from "./invariant.js";
+import { encodeQrCode } from "./encoder/encode.js";
+import { renderQrCodeSvg } from "./render/svg.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 

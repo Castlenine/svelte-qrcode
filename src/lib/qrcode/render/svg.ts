@@ -1,24 +1,30 @@
-import type { AnchorPosition, AnchorsInnerShape, AnchorsOuterShape, ModulesShape } from "$lib/qrcode/types";
-import type { Fill, Paint, PaintArea } from "./paint";
-import type { Frame } from "./path";
-import type { LogoLayout, RenderLogo } from "./logo";
-import type { QrMatrix } from "$lib/qrcode/encoder/encode";
+import type { AnchorPosition, AnchorsInnerShape, AnchorsOuterShape, ModulesShape } from "$lib/qrcode/types.js";
+import type { Fill, Paint, PaintArea } from "./paint.js";
+import type { Frame } from "./path.js";
+import type { LogoLayout, RenderLogo } from "./logo.js";
+import type { QrMatrix } from "$lib/qrcode/encoder/encode.js";
 
-import { ANCHOR_POSITIONS, ANCHORS_INNER_SHAPES, ANCHORS_OUTER_SHAPES, MODULES_SHAPES } from "$lib/qrcode/types";
-import { assertInvariant } from "$lib/qrcode/invariant";
-import { isFinderPatternModule } from "$lib/qrcode/encoder/encode";
+import { ANCHOR_POSITIONS, ANCHORS_INNER_SHAPES, ANCHORS_OUTER_SHAPES, MODULES_SHAPES } from "$lib/qrcode/types.js";
+import { assertInvariant } from "$lib/qrcode/invariant.js";
+import { isFinderPatternModule } from "$lib/qrcode/encoder/encode.js";
 
 import {
 	ANCHOR_OUTER_SHAPE_BUILDERS,
 	ANCHOR_SIZE,
 	getAnchorShapeWarnings,
 	getInnerShapeBuilder,
-} from "./anchor-shapes";
-import { MODULE_SHAPE_BUILDERS, NEIGHBOR_BOTTOM, NEIGHBOR_LEFT, NEIGHBOR_RIGHT, NEIGHBOR_TOP } from "./module-shapes";
-import { buildLogoMarkup, computeLogoLayout, getLogoWarnings, isModuleCoveredByLogo, validateLogo } from "./logo";
-import { escapeXml } from "./escape";
-import { formatNumber } from "./path";
-import { resolvePaint, validateFill } from "./paint";
+} from "./anchor-shapes.js";
+import {
+	MODULE_SHAPE_BUILDERS,
+	NEIGHBOR_BOTTOM,
+	NEIGHBOR_LEFT,
+	NEIGHBOR_RIGHT,
+	NEIGHBOR_TOP,
+} from "./module-shapes.js";
+import { buildLogoMarkup, computeLogoLayout, getLogoWarnings, isModuleCoveredByLogo, validateLogo } from "./logo.js";
+import { escapeXml } from "./escape.js";
+import { formatNumber } from "./path.js";
+import { resolvePaint, validateFill } from "./paint.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 
@@ -500,8 +506,8 @@ function renderQrCodeSvg(options: RenderOptions): RenderResult {
 
 export type { AnchorFills, RenderOptions, RenderResult };
 
-export type { RenderLogo } from "./logo";
+export type { RenderLogo } from "./logo.js";
 
-export type { Fill } from "./paint";
+export type { Fill } from "./paint.js";
 
 export { renderQrCodeSvg };

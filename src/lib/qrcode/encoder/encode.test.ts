@@ -1,12 +1,12 @@
-import type { DecodedQr } from "$test-helpers/decode-qr";
-import type { EncodeOptions, QrMatrix } from "./encode";
-import type { EncodingMode, ErrorCorrectionLevel } from "$lib/qrcode/types";
+import type { DecodedQr } from "$test-helpers/decode-qr.js";
+import type { EncodeOptions, QrMatrix } from "./encode.js";
+import type { EncodingMode, ErrorCorrectionLevel } from "$lib/qrcode/types.js";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { decodeRgba, ensureZxing, matrixToRgba } from "$test-helpers/decode-qr";
+import { decodeRgba, ensureZxing, matrixToRgba } from "$test-helpers/decode-qr.js";
 
-import { encodeQrCode, isFinderPatternModule } from "./encode";
+import { encodeQrCode, isFinderPatternModule } from "./encode.js";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 

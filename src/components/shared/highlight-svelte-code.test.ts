@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { highlightSvelteCode } from "./highlight-svelte-code";
+import { highlightSvelteCode } from "./highlight-svelte-code.js";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

@@ -1,10 +1,10 @@
-import type { PlaygroundOptions, PlaygroundQrCodeProps } from "./options";
+import type { PlaygroundOptions, PlaygroundQrCodeProps } from "./options.js";
 
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_QR_CODE_PROPS, DOWNLOAD_FILE_FORMATS } from "$lib/index";
+import { DEFAULT_QR_CODE_PROPS, DOWNLOAD_FILE_FORMATS } from "$lib/index.js";
 
-import { LIGHTNING_LOGO_IN_BASE64, LIGHTNING_LOGO_PATH } from "$shared/sample-values";
+import { LIGHTNING_LOGO_IN_BASE64, LIGHTNING_LOGO_PATH } from "$shared/sample-values.js";
 
 import {
 	ANCHOR_KEYS,
@@ -17,7 +17,7 @@ import {
 	MAX_DATA_LENGTH,
 	MAX_TITLE_LENGTH,
 	NUMBER_RANGES,
-} from "./options";
+} from "./options.js";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

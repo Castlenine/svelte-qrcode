@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { escapeXml } from "./escape";
+import { escapeXml } from "./escape.js";
 
 // ─── Tests ────────────────────────────────────────────────────────────────────
 

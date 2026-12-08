@@ -17,18 +17,18 @@ Usage:
 -->
 
 <script lang="ts">
-	import type { DownloadUrlGeneratedDetail, QrCodeGeneratedDetail } from "$lib/index";
-	import type { EventLogEntry, LoggedEvent } from "./event-log";
-	import type { PlaygroundQrCodeProps } from "./options";
+	import type { DownloadUrlGeneratedDetail, QrCodeGeneratedDetail } from "$lib/index.js";
+	import type { EventLogEntry, LoggedEvent } from "./event-log.js";
+	import type { PlaygroundQrCodeProps } from "./options.js";
 
 	import { createEventDispatcher } from "svelte";
 
-	import { QRCode } from "$lib/index";
+	import { QRCode } from "$lib/index.js";
 
 	import CopyButton from "$shared/CopyButton.svelte";
-	import { keyboardScrollable } from "$shared/keyboard-scrollable";
+	import { keyboardScrollable } from "$shared/keyboard-scrollable.js";
 
-	import { prependEventLogEntry } from "./event-log";
+	import { prependEventLogEntry } from "./event-log.js";
 
 	/** Props of the previewed QR code. **Required.** */
 	export let qrCodeProps: PlaygroundQrCodeProps;

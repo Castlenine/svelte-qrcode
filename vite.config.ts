@@ -27,7 +27,7 @@ const CONFIGURATION = defineConfig({
 		restoreMocks: true,
 		unstubGlobals: true,
 		silent: false,
-		include: ["src/**/*.{test,spec}.ts", "src/**/*.svelte.test.ts"],
+		include: ["src/**/*.test.ts"],
 		environment: "node",
 		// Component tests render into a DOM; every other suite (e.g. the QR encoder) runs in plain Node.
 		// Leave `environmentOptions.jsdom.console` and `.userAgent` unset: with them, Vitest 0.34 calls

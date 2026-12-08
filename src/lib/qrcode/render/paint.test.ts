@@ -1,5 +1,5 @@
-import type { Fill, RenderOptions } from "./svg";
-import type { Gradient } from "$lib/qrcode/types";
+import type { Fill, RenderOptions } from "./svg.js";
+import type { Gradient } from "$lib/qrcode/types.js";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -12,9 +12,9 @@ import {
 	parseSvg,
 	rasterize,
 	WHITE,
-} from "$test-helpers/render-svg";
+} from "$test-helpers/render-svg.js";
 
-import { renderQrCodeSvg } from "./svg";
+import { renderQrCodeSvg } from "./svg.js";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
