@@ -1,5 +1,5 @@
-import type { DownloadFileFormat } from "./download";
-import type { ImageLoadingStub } from "$test-helpers/browser-stubs";
+import type { DownloadFileFormat } from "./download.js";
+import type { ImageLoadingStub } from "$test-helpers/browser-stubs.js";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -9,9 +9,9 @@ import {
 	stubCanvas,
 	stubImageLoading,
 	stubObjectUrls,
-} from "$test-helpers/browser-stubs";
+} from "$test-helpers/browser-stubs.js";
 
-import { createDownloadUrl, DOWNLOAD_FILE_FORMATS } from "./download";
+import { createDownloadUrl, DOWNLOAD_FILE_FORMATS } from "./download.js";
 
 // ─── Fixtures ───────────────────────────────────────────────────────────────────
 

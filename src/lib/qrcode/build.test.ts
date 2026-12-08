@@ -1,12 +1,12 @@
-import type { BuildResult, BuildSuccess, QrCodeProps } from "./build";
-import type { Gradient } from "./types";
+import type { BuildResult, BuildSuccess, QrCodeProps } from "./build.js";
+import type { Gradient } from "./types.js";
 
 import { describe, expect, it } from "vitest";
 
-import { parseSvg } from "$test-helpers/render-svg";
+import { parseSvg } from "$test-helpers/render-svg.js";
 
-import { DEFAULT_QR_CODE_PROPS } from "./defaults";
-import { buildQrCode } from "./build";
+import { DEFAULT_QR_CODE_PROPS } from "./defaults.js";
+import { buildQrCode } from "./build.js";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 

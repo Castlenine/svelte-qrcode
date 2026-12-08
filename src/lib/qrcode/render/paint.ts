@@ -1,8 +1,8 @@
-import type { Gradient } from "$lib/qrcode/types";
+import type { Gradient } from "$lib/qrcode/types.js";
 
-import { escapeXml } from "./escape";
-import { formatNumber } from "./path";
-import { hashString } from "./hash";
+import { escapeXml } from "./escape.js";
+import { formatNumber } from "./path.js";
+import { hashString } from "./hash.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 

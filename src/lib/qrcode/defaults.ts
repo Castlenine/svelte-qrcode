@@ -7,8 +7,8 @@ import type {
 	ModulesShape,
 	Shape,
 	TypeNumber,
-} from "./types";
-import type { DownloadFileFormat } from "./download";
+} from "./types.js";
+import type { DownloadFileFormat } from "./download.js";
 
 /** Default value of every optional prop of the `QRCode` component, typed as the prop itself. */
 interface QrCodeDefaultProps {

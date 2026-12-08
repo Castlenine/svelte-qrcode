@@ -42,16 +42,16 @@ Usage:
 		QrCodeGeneratedDetail,
 		Shape,
 		TypeNumber,
-	} from "./types";
-	import type { BuildResult } from "./build";
-	import type { DownloadFileFormat } from "./download";
+	} from "./types.js";
+	import type { BuildResult } from "./build.js";
+	import type { DownloadFileFormat } from "./download.js";
 
 	import { createEventDispatcher, onDestroy, onMount, tick } from "svelte";
 
-	import { DEFAULT_QR_CODE_PROPS } from "./defaults";
-	import { buildQrCode } from "./build";
-	import { createDownloadUrl } from "./download";
-	import { fetchLogoDataUrl } from "./fetch-logo";
+	import { DEFAULT_QR_CODE_PROPS } from "./defaults.js";
+	import { buildQrCode } from "./build.js";
+	import { createDownloadUrl } from "./download.js";
+	import { fetchLogoDataUrl } from "./fetch-logo.js";
 
 	interface FetchedLogo {
 		dataUrl: string;

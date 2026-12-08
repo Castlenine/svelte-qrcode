@@ -1,15 +1,15 @@
-import type { Fill, RenderLogo, RenderOptions } from "./svg";
-import type { Gradient } from "$lib/qrcode/types";
-import type { QrMatrix } from "$lib/qrcode/encoder/encode";
+import type { Fill, RenderLogo, RenderOptions } from "./svg.js";
+import type { Gradient } from "$lib/qrcode/types.js";
+import type { QrMatrix } from "$lib/qrcode/encoder/encode.js";
 
 import { describe, expect, it } from "vitest";
 
-import { ANCHOR_POSITIONS, ANCHORS_INNER_SHAPES, ANCHORS_OUTER_SHAPES, MODULES_SHAPES } from "$lib/qrcode/types";
-import { encodeQrCode } from "$lib/qrcode/encoder/encode";
+import { ANCHOR_POSITIONS, ANCHORS_INNER_SHAPES, ANCHORS_OUTER_SHAPES, MODULES_SHAPES } from "$lib/qrcode/types.js";
+import { encodeQrCode } from "$lib/qrcode/encoder/encode.js";
 
-import { BLACK, makeAnchorsFills, makeOptions, parseSvg, SVG_NAMESPACE } from "$test-helpers/render-svg";
+import { BLACK, makeAnchorsFills, makeOptions, parseSvg, SVG_NAMESPACE } from "$test-helpers/render-svg.js";
 
-import { renderQrCodeSvg } from "./svg";
+import { renderQrCodeSvg } from "./svg.js";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 

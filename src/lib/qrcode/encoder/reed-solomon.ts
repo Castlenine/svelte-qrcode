@@ -1,6 +1,6 @@
-import { assertInvariant } from "$lib/qrcode/invariant";
+import { assertInvariant } from "$lib/qrcode/invariant.js";
 
-import { multiplyInGaloisField } from "./galois-field";
+import { multiplyInGaloisField } from "./galois-field.js";
 
 // ─── Generator polynomial ───────────────────────────────────────────────────────
 

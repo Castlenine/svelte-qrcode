@@ -1,4 +1,4 @@
-import type { DownloadFileFormat } from "./download";
+import type { DownloadFileFormat } from "./download.js";
 
 // ─── Encoder ────────────────────────────────────────────────────────────────────
 

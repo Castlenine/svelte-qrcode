@@ -1,6 +1,6 @@
-import type { BuildSuccess, QrCodeProps } from "./build";
-import type { DecodedQr, DegradeOptions, RgbaImage } from "$test-helpers/decode-qr";
-import type { ErrorCorrectionLevel } from "./types";
+import type { BuildSuccess, QrCodeProps } from "./build.js";
+import type { DecodedQr, DegradeOptions, RgbaImage } from "$test-helpers/decode-qr.js";
+import type { ErrorCorrectionLevel } from "./types.js";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -11,12 +11,12 @@ import {
 	ensureZxing,
 	rasterizeSvg,
 	svgToPngDataUrl,
-} from "$test-helpers/decode-qr";
-import { ensureResvg } from "$test-helpers/render-svg";
+} from "$test-helpers/decode-qr.js";
+import { ensureResvg } from "$test-helpers/render-svg.js";
 
-import { ANCHORS_INNER_SHAPES, ANCHORS_OUTER_SHAPES, MODULES_SHAPES, SHAPES } from "./types";
-import { DEFAULT_QR_CODE_PROPS } from "./defaults";
-import { buildQrCode } from "./build";
+import { ANCHORS_INNER_SHAPES, ANCHORS_OUTER_SHAPES, MODULES_SHAPES, SHAPES } from "./types.js";
+import { DEFAULT_QR_CODE_PROPS } from "./defaults.js";
+import { buildQrCode } from "./build.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 
