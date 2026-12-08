@@ -58,7 +58,7 @@ body:
     attributes:
       label: Package Version
       description: The version of `@castlenine/svelte-qrcode` you are using.
-      placeholder: "3.0.2"
+      placeholder: "3.0.3"
     validations:
       required: true
 

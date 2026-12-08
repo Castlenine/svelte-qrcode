@@ -545,8 +545,8 @@ See the [changelog](CHANGELOG.md) for the full list of changes.
 
 See [CHANGELOG.md](CHANGELOG.md).
 
-[npm]: https://www.npmjs.com/package/@castlenine/svelte-qrcode/v/3.0.1
-[npm.badge]: https://img.shields.io/badge/npm-v3.0.1-cb3837?logo=npm
+[npm]: https://www.npmjs.com/package/@castlenine/svelte-qrcode?activeTab=versions
+[npm.badge]: https://img.shields.io/npm/v/@castlenine/svelte-qrcode/legacy?logo=npm&color=cb3837
 [download]: https://www.npmjs.com/package/@castlenine/svelte-qrcode
 [download.badge]: https://img.shields.io/npm/d18m/@castlenine/svelte-qrcode
 [contribution]: https://github.com/Castlenine/svelte-qrcode
