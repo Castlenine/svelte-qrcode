@@ -1,10 +1,10 @@
-import type { PlaygroundOptions, PlaygroundQrCodeProps } from "./options";
+import type { PlaygroundOptions, PlaygroundQrCodeProps } from "./options.js";
 
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_QR_CODE_PROPS, DOWNLOAD_FILE_FORMATS } from "$lib/index";
+import { DEFAULT_QR_CODE_PROPS, DOWNLOAD_FILE_FORMATS } from "#lib/index.js";
 
-import { LIGHTNING_LOGO_IN_BASE64, LIGHTNING_LOGO_PATH } from "$shared/sample-values";
+import { LIGHTNING_LOGO_IN_BASE64, LIGHTNING_LOGO_PATH } from "#shared/sample-values.js";
 
 import {
 	ANCHOR_KEYS,
@@ -17,7 +17,9 @@ import {
 	MAX_DATA_LENGTH,
 	MAX_TITLE_LENGTH,
 	NUMBER_RANGES,
-} from "./options";
+	PACKAGE_VERSION_LABELS,
+	PACKAGE_VERSIONS,
+} from "./options.js";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -78,6 +80,14 @@ describe("playground constants", () => {
 
 	it("should offer no logo, a logo path, or a base64 logo", () => {
 		expect([...LOGO_SOURCES].sort()).toEqual(["base64", "none", "path"]);
+	});
+
+	it("should offer v4 first, then v3", () => {
+		expect([...PACKAGE_VERSIONS]).toEqual(["v4", "v3"]);
+	});
+
+	it("should label each package version with the Svelte versions it supports", () => {
+		expect(PACKAGE_VERSION_LABELS).toEqual({ v3: "v3 (Svelte 3 / 4)", v4: "v4 (Svelte 5)" });
 	});
 
 	it("should give every data preset a label and data within the data limit", () => {
@@ -153,6 +163,10 @@ describe("createDefaultOptions", () => {
 		];
 
 		expect(ENABLED_FLAGS.every((isEnabled) => !isEnabled)).toBe(true);
+	});
+
+	it("should start on the v4 package version", () => {
+		expect(createDefaultOptions().packageVersion).toBe("v4");
 	});
 
 	it("should start with a non-empty data value within the data limit", () => {

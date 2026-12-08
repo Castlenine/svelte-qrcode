@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { assertInvariant } from "./invariant";
+import { assertInvariant } from "./invariant.js";
 
 describe("assertInvariant", () => {
 	it("throws an Error with the prefixed message when the condition is false", () => {

@@ -1,9 +1,9 @@
-import type { PlaygroundOptions } from "./options";
+import type { PlaygroundOptions } from "./options.js";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createDefaultOptions, MAX_DATA_LENGTH, MAX_TITLE_LENGTH } from "./options";
-import { decodeOptionsHash, encodeOptionsHash } from "./share";
+import { createDefaultOptions, MAX_DATA_LENGTH, MAX_TITLE_LENGTH } from "./options.js";
+import { decodeOptionsHash, encodeOptionsHash } from "./share.js";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -76,6 +76,7 @@ function createCustomOptions(): PlaygroundOptions {
 		logoSource: "base64",
 		modulesColor: { isEnabled: true, value: "#0a0b0c" },
 		modulesShape: "circle",
+		packageVersion: "v3",
 		padding: 4,
 		shape: "leaf",
 		shouldGenerateDownloadUrl: !OPTIONS.shouldGenerateDownloadUrl,
@@ -409,6 +410,65 @@ describe("decodeOptionsHash untrusted input", () => {
 			...withDefaults({ padding: 2 }),
 			prototype: Object.prototype,
 		});
+	});
+});
+
+// ─── Package version ──────────────────────────────────────────────────────────
+
+describe("share hash packageVersion", () => {
+	it("should encode the defaults with packageVersion v4 to an empty hash", () => {
+		expect(encodeOptionsHash(withDefaults({ packageVersion: "v4" }))).toBe("");
+	});
+
+	it("should leave packageVersion v4 out of a hash that stores other options", () => {
+		const HASH = encodeOptionsHash(withDefaults({ packageVersion: "v4", title: "Only me" }));
+
+		expect(readPayload(HASH)).toEqual({ title: "Only me" });
+	});
+
+	it("should encode packageVersion v3 alone to a non-empty hash that restores v3", () => {
+		const OPTIONS = withDefaults({ packageVersion: "v3" });
+		const HASH = encodeOptionsHash(OPTIONS);
+
+		expect([HASH === "", readPayload(HASH), decodeOptionsHash(HASH)]).toEqual([
+			false,
+			{ packageVersion: "v3" },
+			OPTIONS,
+		]);
+	});
+
+	it("should restore v4 when the hash holds no packageVersion", () => {
+		const RESULT = decodeRequired({ title: "No version" });
+
+		expect([RESULT.packageVersion, RESULT.title]).toEqual(["v4", "No version"]);
+	});
+
+	it("should restore an explicit packageVersion v4", () => {
+		expect(decodeRequired({ packageVersion: "v4", size: 128 })).toEqual(withDefaults({ size: 128 }));
+	});
+
+	it.each([
+		["an uppercase variant", "V3"],
+		["an uppercase v4 variant", "V4"],
+		["a padded value", " v3"],
+		["an unknown version", "v5"],
+		["the npm dist-tag", "legacy"],
+		["an empty string", ""],
+		["a number", 3],
+		["null", null],
+		["an array", ["v3"]],
+		["an object", { value: "v3" }],
+	])("should restore v4 for %s and still restore the other options", (_, packageVersion) => {
+		expect(decodeRequired({ packageVersion, size: 128, title: "Kept" })).toEqual(
+			withDefaults({ packageVersion: "v4", size: 128, title: "Kept" }),
+		);
+	});
+
+	it("should still decode a hash shared before the version selector existed", () => {
+		const LEGACY_OPTIONS: Partial<PlaygroundOptions> = createCustomOptions();
+		delete LEGACY_OPTIONS.packageVersion;
+
+		expect(decodeRequired(LEGACY_OPTIONS)).toEqual({ ...LEGACY_OPTIONS, packageVersion: "v4" });
 	});
 });
 

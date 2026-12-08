@@ -1,24 +1,30 @@
-import type { AnchorPosition, AnchorsInnerShape, AnchorsOuterShape, ModulesShape } from "$lib/qrcode/types";
-import type { Fill, Paint, PaintArea } from "./paint";
-import type { Frame } from "./path";
-import type { LogoLayout, RenderLogo } from "./logo";
-import type { QrMatrix } from "$lib/qrcode/encoder/encode";
+import type { AnchorPosition, AnchorsInnerShape, AnchorsOuterShape, ModulesShape } from "#lib/qrcode/types.js";
+import type { Fill, Paint, PaintArea } from "./paint.js";
+import type { Frame } from "./path.js";
+import type { LogoLayout, RenderLogo } from "./logo.js";
+import type { QrMatrix } from "#lib/qrcode/encoder/encode.js";
 
-import { ANCHOR_POSITIONS, ANCHORS_INNER_SHAPES, ANCHORS_OUTER_SHAPES, MODULES_SHAPES } from "$lib/qrcode/types";
-import { assertInvariant } from "$lib/qrcode/invariant";
-import { isFinderPatternModule } from "$lib/qrcode/encoder/encode";
+import { ANCHOR_POSITIONS, ANCHORS_INNER_SHAPES, ANCHORS_OUTER_SHAPES, MODULES_SHAPES } from "#lib/qrcode/types.js";
+import { assertInvariant } from "#lib/qrcode/invariant.js";
+import { isFinderPatternModule } from "#lib/qrcode/encoder/encode.js";
 
 import {
 	ANCHOR_OUTER_SHAPE_BUILDERS,
 	ANCHOR_SIZE,
 	getAnchorShapeWarnings,
 	getInnerShapeBuilder,
-} from "./anchor-shapes";
-import { MODULE_SHAPE_BUILDERS, NEIGHBOR_BOTTOM, NEIGHBOR_LEFT, NEIGHBOR_RIGHT, NEIGHBOR_TOP } from "./module-shapes";
-import { buildLogoMarkup, computeLogoLayout, getLogoWarnings, isModuleCoveredByLogo, validateLogo } from "./logo";
-import { escapeXml } from "./escape";
-import { formatNumber } from "./path";
-import { resolvePaint, validateFill } from "./paint";
+} from "./anchor-shapes.js";
+import {
+	MODULE_SHAPE_BUILDERS,
+	NEIGHBOR_BOTTOM,
+	NEIGHBOR_LEFT,
+	NEIGHBOR_RIGHT,
+	NEIGHBOR_TOP,
+} from "./module-shapes.js";
+import { buildLogoMarkup, computeLogoLayout, getLogoWarnings, isModuleCoveredByLogo, validateLogo } from "./logo.js";
+import { escapeXml } from "./escape.js";
+import { formatNumber } from "./path.js";
+import { resolvePaint, validateFill } from "./paint.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 
@@ -61,8 +67,34 @@ interface RenderOptions {
 	width: number;
 }
 
+/**
+ * Attributes of the root `<svg>`, in markup order, as plain (unescaped) values: whoever writes them into markup
+ * escapes them (the `svg` string through `escapeXml`, Svelte when the component spreads them).
+ */
+interface SvgRootAttributes {
+	/** The validated `idPrefix`; absent when none is set. */
+	readonly id?: string;
+	readonly role: "img";
+	/** The `title`, or "QR code" when it is unset or blank. */
+	readonly "aria-label": string;
+	readonly xmlns: typeof SVG_NAMESPACE;
+	readonly version: "1.1";
+	/** Absent when responsive. */
+	readonly width?: string;
+	/** Absent when responsive. */
+	readonly height?: string;
+	readonly viewBox: string;
+}
+
 interface RenderResult {
-	/** Complete, self-contained `<svg>` markup; every consumer string in it is escaped. */
+	/** Attributes of the root `<svg>`, as plain values. */
+	attributes: SvgRootAttributes;
+	/**
+	 * Markup inside the root `<svg>` (`<title>` when set, gradients, background, anchors, modules, logo); every
+	 * consumer string in it is escaped.
+	 */
+	content: string;
+	/** Complete, self-contained `<svg>` markup: `attributes` (escaped) around `content`. */
 	svg: string;
 	/**
 	 * Human-readable scannability warnings (e.g. an outer `circle` anchor frame without the inner `circle` core, or a
@@ -92,6 +124,7 @@ const ID_PATTERN = /^[A-Za-z][\w-]*$/;
 /** Accessible name when no `title` is set. */
 const DEFAULT_ACCESSIBLE_NAME = "QR code";
 const MAX_TITLE_LENGTH = 512;
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
 // ─── Validation ─────────────────────────────────────────────────────────────────
 
@@ -417,6 +450,48 @@ function buildDefinitionsMarkup(paints: readonly Paint[]): string {
 	return DEFINITIONS.size === 0 ? "" : `<defs>${[...DEFINITIONS.values()].join("")}</defs>`;
 }
 
+/**
+ * Builds the attributes of the root `<svg>`, in markup order.
+ * @param options - Render options (validated).
+ * @param accessibleName - `aria-label` value.
+ * @returns Plain (unescaped) attribute values.
+ */
+function buildRootAttributes(options: RenderOptions, accessibleName: string): SvgRootAttributes {
+	const WIDTH = formatNumber(options.width);
+	const HEIGHT = formatNumber(options.height);
+
+	return {
+		...(options.idPrefix == null ? {} : { id: options.idPrefix }),
+		role: "img",
+		"aria-label": accessibleName,
+		xmlns: SVG_NAMESPACE,
+		version: "1.1",
+		...(options.isResponsive === true ? {} : { width: WIDTH, height: HEIGHT }),
+		viewBox: `0 0 ${WIDTH} ${HEIGHT}`,
+	};
+}
+
+/**
+ * Serializes the root `<svg>` around its content, escaping every attribute value.
+ * @param attributes - Root attributes, in markup order.
+ * @param content - Inner markup (already escaped).
+ * @returns Complete `<svg>` markup.
+ */
+function serializeSvg(attributes: SvgRootAttributes, content: string): string {
+	const ATTRIBUTES_MARKUP = Object.entries(attributes)
+		.map(([name, value]: [string, unknown]) => {
+			assertInvariant(typeof value === "string", `root attribute "${name}" must be a string`);
+
+			return ` ${name}="${escapeXml(value)}"`;
+		})
+		.join("");
+	const SVG = `<svg${ATTRIBUTES_MARKUP}>${content}</svg>`;
+
+	assertInvariant(SVG.startsWith("<svg") && SVG.endsWith("</svg>"), "serialized SVG must be one <svg> element");
+
+	return SVG;
+}
+
 // ─── Render ─────────────────────────────────────────────────────────────────────
 
 /**
@@ -424,7 +499,7 @@ function buildDefinitionsMarkup(paints: readonly Paint[]): string {
  * background, anchors (outer frame and inner core per position), modules, then the optional logo. Pure and
  * deterministic — identical options always give identical markup, so server and client renders match.
  * @param options - Render options.
- * @returns SVG markup and scannability warnings.
+ * @returns The root `<svg>` attributes, its inner markup, the complete SVG markup, and scannability warnings.
  * @throws {Error} When width or height is not a finite positive number, the padding is negative or not finite,
  * the id prefix or title is invalid, a shape is unknown, a fill or gradient is invalid, or the logo is invalid (see the
  * validation messages).
@@ -463,14 +538,10 @@ function renderQrCodeSvg(options: RenderOptions): RenderResult {
 		shape: options.modulesShape,
 	});
 
-	const SIZE_ATTRIBUTES =
-		options.isResponsive === true ? "" : ` width="${formatNumber(width)}" height="${formatNumber(height)}"`;
-	const ID_ATTRIBUTE = options.idPrefix == null ? "" : ` id="${options.idPrefix}"`;
 	const TITLE = options.title == null || options.title.trim() === "" ? undefined : options.title;
-	const ACCESSIBILITY_ATTRIBUTES = ` role="img" aria-label="${escapeXml(TITLE ?? DEFAULT_ACCESSIBLE_NAME)}"`;
+	const ATTRIBUTES = buildRootAttributes(options, TITLE ?? DEFAULT_ACCESSIBLE_NAME);
 
-	const SVG = [
-		`<svg${ID_ATTRIBUTE}${ACCESSIBILITY_ATTRIBUTES} xmlns="http://www.w3.org/2000/svg" version="1.1"${SIZE_ATTRIBUTES} viewBox="0 0 ${formatNumber(width)} ${formatNumber(height)}">`,
+	const CONTENT = [
 		TITLE == null ? "" : `<title>${escapeXml(TITLE)}</title>`,
 		buildDefinitionsMarkup([
 			BACKGROUND_PAINT,
@@ -486,7 +557,6 @@ function renderQrCodeSvg(options: RenderOptions): RenderResult {
 		}),
 		`<path class="svelte-qrcode-module" fill="${MODULES_PAINT.value}"${MODULES_RENDERING} d="${MODULES_PATH_DATA}"/>`,
 		logo == null || LOGO_LAYOUT == null ? "" : buildLogoMarkup(logo, LOGO_LAYOUT),
-		"</svg>",
 	].join("");
 	const WARNINGS = [
 		...getAnchorShapeWarnings({ innerShape: options.anchorsInnerShape, outerShape: options.anchorsOuterShape }),
@@ -495,13 +565,13 @@ function renderQrCodeSvg(options: RenderOptions): RenderResult {
 			: getLogoWarnings({ errorCorrectionLevel: matrix.errorCorrectionLevel, layout: LOGO_LAYOUT, size: matrix.size })),
 	];
 
-	return { svg: SVG, warnings: WARNINGS };
+	return { attributes: ATTRIBUTES, content: CONTENT, svg: serializeSvg(ATTRIBUTES, CONTENT), warnings: WARNINGS };
 }
 
-export type { AnchorFills, RenderOptions, RenderResult };
+export type { AnchorFills, RenderOptions, RenderResult, SvgRootAttributes };
 
-export type { RenderLogo } from "./logo";
+export type { RenderLogo } from "./logo.js";
 
-export type { Fill } from "./paint";
+export type { Fill } from "./paint.js";
 
 export { renderQrCodeSvg };

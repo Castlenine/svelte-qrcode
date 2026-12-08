@@ -1,7 +1,10 @@
 /**
- * npm-check-updates config: upgrades are offered for all packages, except the versions this package's Svelte 4 /
- * SvelteKit 1 / Vite 4 stack does not accept, which are blocked here at upgrade-suggestion time. These pins hold for
- * the whole v3 line; drop a pin only when the package that imposes it widens its range.
+ * npm-check-updates config: upgrades are offered for all packages, except the versions the v4 line's stack
+ * (Svelte 5 / SvelteKit 3 / Vite 8) does not accept yet, which are blocked here at upgrade-suggestion time. Drop a pin
+ * only when the package that imposes it widens its range.
+ *
+ * `vitest` and `@vitest/coverage-v8` need no pin: `@vitest/coverage-v8` peers on the exact `vitest` version, so both
+ * stay pinned to the same exact version in package.json and are upgraded together.
  */
 
 /**
@@ -11,28 +14,11 @@
  * @type {Readonly<Partial<Record<string, Readonly<{ major: number, minor?: number }>>>>}
  */
 const VERSION_PINS = {
-	// `@sveltejs/adapter-static` 2.x is the last major that supports `@sveltejs/kit` 1.x
-	"@sveltejs/adapter-static": { major: 2 },
-	// `@sveltejs/kit` 1.x is the last major that runs on the Vite 4 / `@sveltejs/vite-plugin-svelte` 2 stack used here
-	"@sveltejs/kit": { major: 1 },
-	// `@sveltejs/package` 2.x is the last major that supports TypeScript 5 (see the `typescript` pin below)
-	"@sveltejs/package": { major: 2 },
-	// `@vitest/coverage-v8` 0.34.x peers on `vitest` `>=0.32.0 <1` and moves in lockstep with `vitest`
-	"@vitest/coverage-v8": { major: 0, minor: 34 },
 	// `@eslint/js` 10.x peers on `eslint` `^10.0.0`; `typescript-eslint`, `eslint-plugin-svelte`,
 	// `eslint-plugin-perfectionist` and `eslint-plugin-sonarjs` peer on ranges ending at `^10.0.0`
 	eslint: { major: 10 },
-	// `prettier-plugin-svelte` 3.x is the last major that supports Svelte 4
-	"prettier-plugin-svelte": { major: 3 },
-	// The component source uses Svelte 4 syntax
-	svelte: { major: 4 },
-	// SvelteKit 1 writes `.svelte-kit/tsconfig.json` for TypeScript 5 (`ignoreDeprecations: "5.0"`), and
-	// `typescript-eslint` accepts `typescript` `<6.1.0`
-	typescript: { major: 5 },
-	// `@sveltejs/kit` 1.x and `@sveltejs/vite-plugin-svelte` 2.x peer on `vite` `^4.0.0`
-	vite: { major: 4 },
-	// Vitest 0.34 is the last line that runs on Vite 4
-	vitest: { major: 0, minor: 34 },
+	// `typescript-eslint` peers on `typescript` `<6.1.0`
+	typescript: { major: 6, minor: 0 },
 };
 
 /** @type {import("npm-check-updates").RunOptions} */

@@ -11,37 +11,35 @@ Usage:
 -->
 
 <script lang="ts">
-	import type { NumberRange } from "./options";
+	import type { NumberRange } from "./options.js";
 
-	/** `id` of the slider, referenced by its label and readout. **Required.** */
-	export let id: string;
+	export interface Props {
+		/** `id` of the slider, referenced by its label and readout. **Required.** */
+		id: string;
+		/** Visible label. **Required.** */
+		label: string;
+		/** Bounds and step of the slider. **Required.** */
+		range: NumberRange;
+		/** Current value (bindable). **Required.** */
+		value: number;
+		/**
+		 * Unit appended to the readout.
+		 * @default ""
+		 */
+		unit?: string;
+		/**
+		 * Readout replacing the number (for example "Auto" for 0); also announced as the slider value.
+		 * @default ""
+		 */
+		valueText?: string;
+		/**
+		 * Disables the slider.
+		 * @default false
+		 */
+		isDisabled?: boolean;
+	}
 
-	/** Visible label. **Required.** */
-	export let label: string;
-
-	/** Bounds and step of the slider. **Required.** */
-	export let range: NumberRange;
-
-	/** Current value (bindable). **Required.** */
-	export let value: number;
-
-	/**
-	 * Unit appended to the readout.
-	 * @default ""
-	 */
-	export let unit = "";
-
-	/**
-	 * Readout replacing the number (for example "Auto" for 0); also announced as the slider value.
-	 * @default ""
-	 */
-	export let valueText = "";
-
-	/**
-	 * Disables the slider.
-	 * @default false
-	 */
-	export let isDisabled = false;
+	let { id, label, range, value = $bindable(), unit = "", valueText = "", isDisabled = false }: Props = $props();
 </script>
 
 <div class="field">

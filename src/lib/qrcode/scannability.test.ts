@@ -1,6 +1,6 @@
-import type { BuildSuccess, QrCodeProps } from "./build";
-import type { DecodedQr, DegradeOptions, RgbaImage } from "$test-helpers/decode-qr";
-import type { ErrorCorrectionLevel } from "./types";
+import type { BuildProps, BuildSuccess } from "./build.js";
+import type { DecodedQr, DegradeOptions, RgbaImage } from "#test-helpers/decode-qr.js";
+import type { ErrorCorrectionLevel } from "./types.js";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -11,18 +11,18 @@ import {
 	ensureZxing,
 	rasterizeSvg,
 	svgToPngDataUrl,
-} from "$test-helpers/decode-qr";
-import { ensureResvg } from "$test-helpers/render-svg";
+} from "#test-helpers/decode-qr.js";
+import { ensureResvg } from "#test-helpers/render-svg.js";
 
-import { ANCHORS_INNER_SHAPES, ANCHORS_OUTER_SHAPES, MODULES_SHAPES, SHAPES } from "./types";
-import { DEFAULT_QR_CODE_PROPS } from "./defaults";
-import { buildQrCode } from "./build";
+import { ANCHORS_INNER_SHAPES, ANCHORS_OUTER_SHAPES, MODULES_SHAPES, SHAPES } from "./types.js";
+import { DEFAULT_QR_CODE_PROPS } from "./defaults.js";
+import { buildQrCode } from "./build.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 
 interface ShapeCase {
 	label: string;
-	props: Partial<QrCodeProps>;
+	props: Partial<BuildProps>;
 }
 
 // ─── Fixtures ───────────────────────────────────────────────────────────────────
@@ -153,11 +153,11 @@ const DEGRADED_PAGES = new Map<string, Promise<RgbaImage>>();
 
 // ─── Helpers ────────────────────────────────────────────────────────────────────
 
-function makeProps(overrides: Partial<QrCodeProps>): QrCodeProps {
+function makeProps(overrides: Partial<BuildProps>): BuildProps {
 	return { ...DEFAULT_QR_CODE_PROPS, data: DATA, id: undefined, title: undefined, ...overrides };
 }
 
-function build(props: QrCodeProps, logoDataUrl: string): BuildSuccess {
+function build(props: BuildProps, logoDataUrl: string): BuildSuccess {
 	const RESULT = buildQrCode(props, logoDataUrl);
 
 	if (!RESULT.isSuccess) throw new Error(`buildQrCode failed: ${RESULT.errorMessage}`);
@@ -169,7 +169,7 @@ function build(props: QrCodeProps, logoDataUrl: string): BuildSuccess {
 async function renderPage(options: {
 	logoDataUrl?: string;
 	pixelsPerModule: number;
-	props: QrCodeProps;
+	props: BuildProps;
 }): Promise<RgbaImage> {
 	const BUILD = build(options.props, options.logoDataUrl ?? "");
 	// The SVG spans the symbol plus `padding` modules on each side
@@ -179,7 +179,7 @@ async function renderPage(options: {
 	return addWhiteMargin(RASTER, QUIET_ZONE_IN_MODULES * options.pixelsPerModule);
 }
 
-async function scanClean(props: QrCodeProps, logoDataUrl?: string): Promise<DecodedQr | undefined> {
+async function scanClean(props: BuildProps, logoDataUrl?: string): Promise<DecodedQr | undefined> {
 	return decodeRgba(await renderPage({ logoDataUrl, pixelsPerModule: CLEAN_PIXELS_PER_MODULE, props }));
 }
 
@@ -190,7 +190,7 @@ async function scanClean(props: QrCodeProps, logoDataUrl?: string): Promise<Deco
 async function scanDegraded(options: {
 	cacheKey: string;
 	logoDataUrl?: string;
-	props: QrCodeProps;
+	props: BuildProps;
 	seed: number;
 }): Promise<DecodedQr | undefined> {
 	const CACHED = DEGRADED_PAGES.get(options.cacheKey);
@@ -235,7 +235,7 @@ function makeData(length: number): string {
 function describeDegradedSeeds(options: {
 	getLogoDataUrl?: () => string;
 	label: string;
-	props: Partial<QrCodeProps> | (() => Partial<QrCodeProps>);
+	props: Partial<BuildProps> | (() => Partial<BuildProps>);
 }): void {
 	NOISE_SEEDS.forEach((seed) => {
 		const KEY = `${options.label} (seed ${seed})`;

@@ -1,5 +1,6 @@
-# v3 (Svelte 3 and 4) is released from `v3/master` under the npm dist-tag `legacy`; `master` carries v4 (Svelte 5).
-publishBranch: v3/master
+# v4 (Svelte 5) is released from `master` under the npm dist-tag `latest`; v3 (Svelte 3 and 4) is released from
+# `v3/master` under the npm dist-tag `legacy`.
+publishBranch: master
 # Fail installs when Node or dependency engines are incompatible with the current runtime.
 engineStrict: true
 # Never auto-install before `pnpm run` — the implicit install is destructive in non-TTY
@@ -8,23 +9,14 @@ verifyDepsBeforeRun: false
 # This setting acts as a security precaution by postponing the installation of newly published package versions. Delaying installations helps reduce the risk of compromised packages,
 # as most malicious releases are typically identified and removed from the registry within an hour.
 minimumReleaseAge: 2880 # 2 days (1 day by default)
-# SvelteKit 1 and `@sveltejs/vite-plugin-svelte` 2 only run on Vite 4, while `vitest` 0.34 and `vite-node` accept
-# Vite 3–5 as a regular dependency; one Vite 4 copy keeps Vitest's server and the SvelteKit plugin on the same major.
-# The default catalog holds that single range: `package.json` and the override both reference it with `catalog:`.
-catalog:
-  vite: "^4.5.14"
-overrides:
-  vite: "catalog:"
-# Dependency install scripts this project needs (there is no `prepare` script; these two do its job):
-# `@sveltejs/kit` runs `svelte-kit sync` (writes `.svelte-kit/`) and `lefthook` runs `lefthook install` (writes the git
-# hooks; skipped when `CI` is set). Both write outside their package folder, which pnpm's side-effects cache cannot
-# capture, so they are excluded from it and run in every clone instead of being restored from the store.
+# Dependency install scripts this project needs: `lefthook` runs `lefthook install` (writes the git hooks; skipped when
+# `CI` is set). It writes outside its package folder, which pnpm's side-effects cache cannot capture, so it is excluded
+# from it and runs in every clone instead of being restored from the store. `svelte-kit sync` (writes `.svelte-kit/`)
+# runs from the `prepare` script in package.json: SvelteKit 3 has no install script.
 sideEffectsCache:
   exclude:
-    - "@sveltejs/kit"
     - lefthook
 allowBuilds:
-  "@sveltejs/kit": true
   # Its postinstall only validates and optimizes the binary; pnpm already installs the platform package (`@esbuild/*`).
   esbuild: false
   fsevents: false

@@ -9,11 +9,11 @@ import type {
 	ModulesShape,
 	Shape,
 	TypeNumber,
-} from "$lib/index";
+} from "#lib/index.js";
 
-import { DEFAULT_QR_CODE_PROPS } from "$lib/index";
+import { DEFAULT_QR_CODE_PROPS } from "#lib/index.js";
 
-import { LIGHTNING_LOGO_IN_BASE64, LIGHTNING_LOGO_PATH, SAMPLE_DATA, TOTP_DATA } from "$shared/sample-values";
+import { LIGHTNING_LOGO_IN_BASE64, LIGHTNING_LOGO_PATH, SAMPLE_DATA, TOTP_DATA } from "#shared/sample-values.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 
@@ -37,6 +37,7 @@ type AnchorLayer = "inner" | "outer";
 type AnchorsColorOptions = Record<AnchorKey, Record<AnchorLayer, OptionalColor>>;
 type ErrorCorrectionChoice = ErrorCorrectionLevel | "auto";
 type LogoSource = (typeof LOGO_SOURCES)[number];
+type PackageVersion = (typeof PACKAGE_VERSIONS)[number];
 
 /** `"inherit"` leaves the layer prop unset so it follows `shape`. */
 type InheritableShape<T extends string> = T | "inherit";
@@ -64,6 +65,8 @@ interface PlaygroundOptions {
 	logoSource: LogoSource;
 	modulesColor: OptionalColor;
 	modulesShape: InheritableShape<ModulesShape>;
+	/** Package version the install commands and the code example target; not a QRCode prop. */
+	packageVersion: PackageVersion;
 	padding: number;
 	shape: Shape;
 	shouldGenerateDownloadUrl: boolean;
@@ -162,6 +165,14 @@ const NUMBER_RANGES = {
 	typeNumber: { max: 40, min: 0, step: 1 },
 } as const satisfies Record<string, NumberRange>;
 
+/** Package versions the install commands and the code example can target: v4 for Svelte 5, v3 for Svelte 3 and 4. */
+const PACKAGE_VERSIONS = ["v4", "v3"] as const;
+
+const PACKAGE_VERSION_LABELS: Readonly<Record<PackageVersion, string>> = {
+	v3: "v3 (Svelte 3 / 4)",
+	v4: "v4 (Svelte 5)",
+} as const;
+
 /** Logo used by each logo source. */
 const LOGO_VALUES = { base64: LIGHTNING_LOGO_IN_BASE64, path: LIGHTNING_LOGO_PATH } as const;
 
@@ -213,6 +224,7 @@ function createDefaultOptions(): PlaygroundOptions {
 		logoSource: "none",
 		modulesColor: createOptionalColor("#060906"),
 		modulesShape: "inherit",
+		packageVersion: "v4",
 		padding: DEFAULT_QR_CODE_PROPS.padding,
 		shape: DEFAULT_QR_CODE_PROPS.shape,
 		shouldGenerateDownloadUrl: DEFAULT_QR_CODE_PROPS.shouldGenerateDownloadUrl,
@@ -340,6 +352,7 @@ export type {
 	InheritableShape,
 	NumberRange,
 	OptionalColor,
+	PackageVersion,
 	PlaygroundOptions,
 	PlaygroundQrCodeProps,
 };
@@ -356,4 +369,6 @@ export {
 	MAX_DATA_LENGTH,
 	MAX_TITLE_LENGTH,
 	NUMBER_RANGES,
+	PACKAGE_VERSION_LABELS,
+	PACKAGE_VERSIONS,
 };

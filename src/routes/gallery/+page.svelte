@@ -1,12 +1,13 @@
 <!--
 @component
 Gallery: every shape shortcut, module shape, eye frame shape and eye ball shape, each rendered as a scannable code,
-followed by the feature samples (data kinds, sizes, padding, colors and gradients, error correction levels, logos and
-download URLs), each rendered by the component with fixed props. An index at the top links to every section.
+followed by the feature samples (data kinds, sizes, padding, colors and gradients, forwarded attributes, error
+correction levels, logos with a loading snippet, and bound download URLs), each rendered by the component with fixed
+props. An index at the top links to every section.
 -->
 
 <script lang="ts">
-	import type { AnchorsColors, DownloadFileFormat, DownloadUrlGeneratedDetail, Gradient } from "$lib/index";
+	import type { AnchorsColors, DownloadFileFormat, Gradient } from "#lib/index.js";
 
 	import {
 		ANCHORS_INNER_SHAPES,
@@ -15,7 +16,7 @@ download URLs), each rendered by the component with fixed props. An index at the
 		MODULES_SHAPES,
 		QRCode,
 		SHAPES,
-	} from "$lib/index";
+	} from "#lib/index.js";
 
 	import {
 		LIGHTNING_LOGO_IN_BASE64,
@@ -23,9 +24,9 @@ download URLs), each rendered by the component with fixed props. An index at the
 		PACKAGE_NAME,
 		SAMPLE_DATA,
 		TOTP_DATA,
-	} from "$shared/sample-values";
-	import PageHeader from "$shared/PageHeader.svelte";
-	import SampleCard from "$shared/SampleCard.svelte";
+	} from "#shared/sample-values.js";
+	import PageHeader from "#shared/PageHeader.svelte";
+	import SampleCard from "#shared/SampleCard.svelte";
 
 	interface DownloadSample {
 		fileFormat: DownloadFileFormat;
@@ -33,6 +34,9 @@ download URLs), each rendered by the component with fixed props. An index at the
 		isResponsive: boolean;
 		label: string;
 	}
+
+	/** Download URL bound to each download sample by sample ID, `undefined` until the component generates it. */
+	const SAMPLE_DOWNLOAD_URLS = $state<Record<string, string | undefined>>({});
 
 	const BITCOIN_ADDRESS = "bitcoin:bc1qmhcxtwkcmkqlpajmd09ygzxwwujql74vdpzwd5";
 	const DESCRIPTION = `Every shape of ${PACKAGE_NAME} as a scannable QR code (${SHAPES.length} shortcuts, ${MODULES_SHAPES.length} module shapes, ${ANCHORS_OUTER_SHAPES.length} eye frames and ${ANCHORS_INNER_SHAPES.length} eye balls), plus samples of data kinds, sizes, padding, colors, gradients, error correction levels, logos and downloads.`;
@@ -95,19 +99,6 @@ download URLs), each rendered by the component with fixed props. An index at the
 	const SIZE = 200;
 	const TITLE = `Gallery · ${PACKAGE_NAME}`;
 	const TOTAL_SHAPE_COUNT = MODULES_SHAPES.length + ANCHORS_OUTER_SHAPES.length + ANCHORS_INNER_SHAPES.length;
-
-	let sampleDownloadUrls: Record<string, string> = {};
-
-	/**
-	 * Builds the `downloadUrlGenerated` handler of a sample, which stores the dispatched URL.
-	 * @param sampleId - Identifier of the sample.
-	 * @returns The event handler.
-	 */
-	function createDownloadUrlHandler(sampleId: string): (event: CustomEvent<DownloadUrlGeneratedDetail>) => void {
-		return (event) => {
-			sampleDownloadUrls = { ...sampleDownloadUrls, [sampleId]: event.detail.url };
-		};
-	}
 </script>
 
 <svelte:head>
@@ -223,6 +214,10 @@ download URLs), each rendered by the component with fixed props. An index at the
 		</SampleCard>
 		<SampleCard caption="circle look (shape=&quot;circle&quot;)">
 			<QRCode color="#0f172a" data={SAMPLE_DATA} shape="circle" />
+		</SampleCard>
+		<SampleCard
+			caption="class=&quot;framed-qr-code&quot; data-testid=&quot;framed-qr-code&quot; (forwarded to the <svg>)">
+			<QRCode data-testid="framed-qr-code" class="framed-qr-code" data={SAMPLE_DATA} />
 		</SampleCard>
 	</div>
 </section>
@@ -439,6 +434,15 @@ download URLs), each rendered by the component with fixed props. An index at the
 				<QRCode data={SAMPLE_DATA} logoPath="/logo/lightning.gif" shouldWaitForLogo />
 			</div>
 		</SampleCard>
+		<SampleCard caption={"shouldWaitForLogo + {#snippet loading()}"}>
+			<div class="logo-wait-box">
+				<QRCode data={SAMPLE_DATA} logoPath="/logo/lightning.gif" shouldWaitForLogo>
+					{#snippet loading()}
+						<span class="logo-loading">Loading the logo…</span>
+					{/snippet}
+				</QRCode>
+			</div>
+		</SampleCard>
 		<SampleCard caption="logoInBase64">
 			<QRCode data={SAMPLE_DATA} logoBackgroundColor="#ef0" logoInBase64={LIGHTNING_LOGO_IN_BASE64} />
 		</SampleCard>
@@ -459,33 +463,39 @@ download URLs), each rendered by the component with fixed props. An index at the
 
 <section id="downloads" class="page-section" aria-labelledby="download-title">
 	<h2 id="download-title">Download URLs</h2>
-	<p class="section-intro">Each code dispatches a download URL; the link appears once it is ready.</p>
+	<p class="section-intro">
+		Each code binds its download URL with <code>bind:downloadUrl</code>; the link appears once it is ready.
+	</p>
 	<div class="card-grid">
 		{#each DOWNLOAD_SAMPLES as sample (sample.id)}
 			<SampleCard isWide={sample.isResponsive}>
 				<div class:responsive-download-box={sample.isResponsive}>
 					<QRCode
+						bind:downloadUrl={SAMPLE_DOWNLOAD_URLS[sample.id]}
 						data={SAMPLE_DATA}
 						downloadUrlFileFormat={sample.fileFormat}
 						logoPath={LIGHTNING_LOGO_PATH}
 						isResponsive={sample.isResponsive}
-						shouldGenerateDownloadUrl
-						on:downloadUrlGenerated={createDownloadUrlHandler(sample.id)} />
+						shouldGenerateDownloadUrl />
 				</div>
-				<svelte:fragment slot="caption">
-					{#if sampleDownloadUrls[sample.id]}
+				{#snippet caption()}
+					{#if SAMPLE_DOWNLOAD_URLS[sample.id]}
 						<a
 							class="download-link"
-							href={sampleDownloadUrls[sample.id]}
-							download="qr-code-{sample.id}.{sample.fileFormat}">Download ({sample.label})</a>
+							href={SAMPLE_DOWNLOAD_URLS[sample.id]}
+							download="qr-code-{sample.id}.{sample.fileFormat}"
+							rel="external">
+							Download ({sample.label})
+						</a>
 					{:else}
 						<code>{sample.label}</code>
 					{/if}
-				</svelte:fragment>
+				{/snippet}
 			</SampleCard>
 		{/each}
 		<SampleCard>
 			<QRCode
+				bind:downloadUrl={SAMPLE_DOWNLOAD_URLS["custom-color"]}
 				anchorsInnerColor="orange"
 				anchorsOuterColor="green"
 				backgroundColor="yellow"
@@ -494,34 +504,43 @@ download URLs), each rendered by the component with fixed props. An index at the
 				logoPath={LIGHTNING_LOGO_PATH}
 				modulesColor="red"
 				hasGappedModules
-				shouldGenerateDownloadUrl
-				on:downloadUrlGenerated={createDownloadUrlHandler("custom-color")} />
-			<svelte:fragment slot="caption">
-				{#if sampleDownloadUrls["custom-color"]}
-					<a class="download-link" href={sampleDownloadUrls["custom-color"]} download="qr-code-custom-color.svg"
-						>Download (custom colors)</a>
+				shouldGenerateDownloadUrl />
+			{#snippet caption()}
+				{#if SAMPLE_DOWNLOAD_URLS["custom-color"]}
+					<a
+						class="download-link"
+						href={SAMPLE_DOWNLOAD_URLS["custom-color"]}
+						download="qr-code-custom-color.svg"
+						rel="external">
+						Download (custom colors)
+					</a>
 				{:else}
 					<code>custom colors</code>
 				{/if}
-			</svelte:fragment>
+			{/snippet}
 		</SampleCard>
 		<SampleCard>
 			<QRCode
 				id="sample-download-gradient"
+				bind:downloadUrl={SAMPLE_DOWNLOAD_URLS["base64-gradient"]}
 				data={SAMPLE_DATA}
 				gradient={SHOWCASE_GRADIENT}
 				logoBackgroundColor="#ef0"
 				logoInBase64={LIGHTNING_LOGO_IN_BASE64}
-				shouldGenerateDownloadUrl
-				on:downloadUrlGenerated={createDownloadUrlHandler("base64-gradient")} />
-			<svelte:fragment slot="caption">
-				{#if sampleDownloadUrls["base64-gradient"]}
-					<a class="download-link" href={sampleDownloadUrls["base64-gradient"]} download="qr-code-base64-gradient.svg"
-						>Download (logoInBase64 + gradient)</a>
+				shouldGenerateDownloadUrl />
+			{#snippet caption()}
+				{#if SAMPLE_DOWNLOAD_URLS["base64-gradient"]}
+					<a
+						class="download-link"
+						href={SAMPLE_DOWNLOAD_URLS["base64-gradient"]}
+						download="qr-code-base64-gradient.svg"
+						rel="external">
+						Download (logoInBase64 + gradient)
+					</a>
 				{:else}
 					<code>logoInBase64 + gradient</code>
 				{/if}
-			</svelte:fragment>
+			{/snippet}
 		</SampleCard>
 	</div>
 </section>
@@ -596,6 +615,22 @@ download URLs), each rendered by the component with fixed props. An index at the
 		width: 100%;
 		max-width: 256px;
 		aspect-ratio: 1 / 1;
+	}
+
+	.logo-loading {
+		display: grid;
+		height: 100%;
+		color: var(--color-text-muted);
+		font-size: 0.875rem;
+		place-items: center;
+	}
+
+	/* The class is forwarded to the QRCode <svg>, outside this page's scope */
+	:global(.framed-qr-code) {
+		border-radius: 1.5rem;
+		box-shadow:
+			0 0 0 4px var(--color-accent),
+			0 16px 32px -16px #03a903b3;
 	}
 
 	.download-link {

@@ -1,4 +1,4 @@
-import { assertInvariant } from "$lib/qrcode/invariant";
+import { assertInvariant } from "#lib/qrcode/invariant.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 

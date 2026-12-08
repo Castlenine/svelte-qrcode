@@ -8,8 +8,8 @@ const CONFIGURATION = {
 	// silently stop `feat!:` headers and `BREAKING CHANGE:` footers from producing a breaking note.
 	// Both header patterns deliberately differ from the preset's `^(\w*)(?:\((.*)\))?!?: (.*)$` (10.4.1)
 	// in three captures:
-	// - type `[\w-]+` instead of `\w*` — `\w*` can never match the hyphenated types declared in the enum
-	//   below (`BREAKING-CHANGE`, `cherry-pick`); they fail with misleading `type-empty` errors;
+	// - type `[\w-]+` instead of `\w*` — `\w*` can never match the hyphenated `cherry-pick` type declared
+	//   in the enum below (it fails with a misleading `type-empty` error);
 	// - scope `[^)]*` instead of `.*` — a scope cannot contain nested parentheses;
 	// - subject `.+` instead of `.*` — the subject must be non-empty.
 	parserPreset: {
@@ -39,16 +39,12 @@ const CONFIGURATION = {
 		"subject-case": [0],
 		"subject-empty": [2, "never"],
 		"subject-full-stop": [2, "never", "."],
-		// `upper-case` is allowed solely for the `BREAKING-CHANGE` type; the type-enum below still
-		// restricts which types are legal, so this loosens nothing else.
-		"type-case": [2, "always", ["lower-case", "upper-case"]],
+		"type-case": [2, "always", "lower-case"],
 		"type-empty": [2, "never"],
 		"type-enum": [
 			2,
 			"always",
 			[
-				// A commit whose sole content is the backward-incompatible break; otherwise use `<type>!:` with a `BREAKING CHANGE:` footer.
-				"BREAKING-CHANGE",
 				// Build pipeline and produced artifact: Vite/SvelteKit build config, svelte-package output, publint, build scripts.
 				"build",
 				// Hand-authored cherry-pick commit whose original message is not reused.
@@ -69,10 +65,8 @@ const CONFIGURATION = {
 				"docs",
 				// New user-facing functionality or capability.
 				"feat",
-				// Bug fix or issue resolution.
+				// Bug fix of any urgency; security fixes use scope "security" (`fix(security): …`).
 				"fix",
-				// Urgent fix for a critical production issue on a release or production branch.
-				"hotfix",
 				// Hand-authored merge commit; git default merge messages bypass commitlint.
 				"merge",
 				// Performance optimization with no functional change.
@@ -83,8 +77,6 @@ const CONFIGURATION = {
 				"refactor",
 				// Undo of a previous commit.
 				"revert",
-				// Security vulnerability fix or security enhancement.
-				"security",
 				// Formatting only (whitespace, indentation, semicolons, code-style rules) — not visual design.
 				"style",
 				// Throwaway commit (debug toggles, scaffolding) dropped before merge.

@@ -8,7 +8,7 @@ import QRCodeDefault, {
 	MODULES_SHAPES,
 	QRCode,
 	SHAPES,
-} from "./index";
+} from "./index.js";
 
 // ─── Fixtures ───────────────────────────────────────────────────────────────────
 

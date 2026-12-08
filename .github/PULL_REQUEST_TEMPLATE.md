@@ -8,23 +8,22 @@
 
 ## Type of Change
 
-- [ ] `BREAKING-CHANGE` — Sole content is a backward-incompatible break; otherwise use `<type>!:` with a `BREAKING CHANGE:` footer
-- [ ] `build` — Build pipeline or packaged output (Vite/SvelteKit build config, `svelte-package`, `publint`, build scripts)
-- [ ] `chore` — Residual maintenance that fits no other type (never deps, config, or build)
-- [ ] `ci` — CI/CD configuration, workflow scripts, or automation
-- [ ] `comment` — Non-documentation inline comments (JSDoc and `@component` count as `docs`)
-- [ ] `config` — Developer-tooling configuration that does not change the built artifact
-- [ ] `deps` — Dependency additions, removals, or updates
-- [ ] `design` — Visual change to the rendered component without new functionality
-- [ ] `docs` — Markdown or in-code documentation (JSDoc, `@component`)
+- [ ] `build` — Build pipeline and produced artifact: Vite/SvelteKit build config, `svelte-package` output, `publint`, build scripts
+- [ ] `chore` — Residual maintenance fitting no other type — never deps, config, or build
+- [ ] `ci` — Continuous integration and deployment configuration, workflow scripts, automation
+- [ ] `comment` — Non-documentation inline comments (explanations, section banners); JSDoc and `@component` are docs
+- [ ] `config` — Developer-tooling config that does not change the built artifact: linters, formatters, TypeScript, editor, git hooks, test runners
+- [ ] `deps` — Add, update, or remove dependencies or the lockfile
+- [ ] `design` — Visual change to the rendered component without new functionality: layout, colors, spacing, sample assets
+- [ ] `docs` — Markdown docs (README, CHANGELOG, CONTRIBUTING) or in-code docs (JSDoc, `@component`)
 - [ ] `feat` — New user-facing functionality or capability
-- [ ] `fix` — A bug fix or issue resolution
+- [ ] `fix` — Bug fix of any urgency; security fixes use scope `security` (`fix(security): …`)
 - [ ] `perf` — Performance optimization with no functional change
 - [ ] `prune` — Removal of dead code, unused files, or obsolete assets with no replacement
-- [ ] `refactor` — Code restructuring without behavior changes
-- [ ] `security` — Security vulnerability fixes or enhancements
-- [ ] `style` — Code formatting changes (no logic or visual changes)
-- [ ] `test` — Adding or improving tests
+- [ ] `refactor` — Restructuring without behavior change or new features
+- [ ] `style` — Formatting only (whitespace, indentation, semicolons, code-style rules) — not visual design
+- [ ] `test` — New or fixed tests
+- [ ] Breaking change — `!` after the type (`feat!: …`), optionally with a `BREAKING CHANGE:` footer
 
 This list covers the common types — see the full [Allowed Commit Types](../CONTRIBUTING.md#allowed-commit-types) table in `CONTRIBUTING.md` for the rest.
 
@@ -38,7 +37,7 @@ This list covers the common types — see the full [Allowed Commit Types](../CON
 - [ ] `pnpm lint` passes
 - [ ] `pnpm package` succeeds (`svelte-package` + `publint`)
 - [ ] `README.md` and `CHANGELOG.md` updated when props or behavior change
-- [ ] Svelte 4 syntax only, valid across the `svelte ^3.54.0 || ^4.0.0` peer range (no runes or snippets)
+- [ ] Svelte 5 runes only; `src/lib/` uses only APIs available at the `svelte ^5.25.6` peer floor (`pnpm lint` enforces it)
 - [ ] Rendering changed: the demo `/gallery` codes were scanned with real devices (list them below)
 - [ ] Breaking changes are documented (if applicable)
 

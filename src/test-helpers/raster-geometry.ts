@@ -1,6 +1,6 @@
-import type { Raster } from "./render-svg";
+import type { Raster } from "./render-svg.js";
 
-import { getRgb } from "./render-svg";
+import { getRgb } from "./render-svg.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 

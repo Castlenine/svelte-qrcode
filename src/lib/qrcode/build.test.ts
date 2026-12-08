@@ -1,12 +1,20 @@
-import type { BuildResult, BuildSuccess, QrCodeProps } from "./build";
-import type { Gradient } from "./types";
+import type { BuildProps, BuildResult, BuildSuccess } from "./build.js";
+import type { Gradient } from "./types.js";
 
 import { describe, expect, it } from "vitest";
 
-import { parseSvg } from "$test-helpers/render-svg";
+import {
+	V3_BASE64_LOGO_SVG,
+	V3_GRADIENT_SHAPES_SVG,
+	V3_ID_AND_TITLE_SVG,
+	V3_PLAIN_SVG,
+	V3_RESPONSIVE_DOWNLOAD_SVG,
+	V3_RESPONSIVE_SVG,
+} from "#test-helpers/v3-golden-svgs.js";
+import { parseSvg } from "#test-helpers/render-svg.js";
 
-import { DEFAULT_QR_CODE_PROPS } from "./defaults";
-import { buildQrCode } from "./build";
+import { DEFAULT_QR_CODE_PROPS } from "./defaults.js";
+import { buildQrCode } from "./build.js";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -36,14 +44,14 @@ const ANCHOR_POSITIONS = ["top-left", "top-right", "bottom-left"] as const;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function buildResult(overrides: Partial<QrCodeProps>, fetchedLogoDataUrl = ""): BuildResult {
+function buildResult(overrides: Partial<BuildProps>, fetchedLogoDataUrl = ""): BuildResult {
 	return buildQrCode(
 		{ ...DEFAULT_QR_CODE_PROPS, data: "https://example.com", id: undefined, title: undefined, ...overrides },
 		fetchedLogoDataUrl,
 	);
 }
 
-function build(overrides: Partial<QrCodeProps>, fetchedLogoDataUrl = ""): BuildSuccess {
+function build(overrides: Partial<BuildProps>, fetchedLogoDataUrl = ""): BuildSuccess {
 	const RESULT = buildResult(overrides, fetchedLogoDataUrl);
 
 	if (!RESULT.isSuccess) throw new Error(`buildQrCode failed: ${RESULT.errorMessage}`);
@@ -51,7 +59,7 @@ function build(overrides: Partial<QrCodeProps>, fetchedLogoDataUrl = ""): BuildS
 	return RESULT;
 }
 
-function failureMessage(overrides: Partial<QrCodeProps>): string {
+function failureMessage(overrides: Partial<BuildProps>): string {
 	const RESULT = buildResult(overrides);
 
 	if (RESULT.isSuccess) throw new Error("buildQrCode unexpectedly succeeded");
@@ -125,6 +133,64 @@ describe("buildQrCode encoding result", () => {
 	});
 });
 
+describe("buildQrCode attributes and content", () => {
+	it("svg is the root tag with the escaped attributes, wrapping content", () => {
+		const RESULT = build({ id: "pay", title: `A & "B"`, width: 320 });
+		const ESCAPED_ATTRIBUTES = Object.entries(RESULT.attributes)
+			.map(([name, value]) => ` ${name}="${String(value).replaceAll("&", "&amp;").replaceAll('"', "&quot;")}"`)
+			.join("");
+
+		expect(RESULT.svg).toBe(`<svg${ESCAPED_ATTRIBUTES}>${RESULT.content}</svg>`);
+	});
+
+	it("attributes carry the props as plain values", () => {
+		const { attributes } = build({ height: 180, id: "pay", title: `A & "B"`, width: 320 });
+
+		expect(attributes).toMatchObject({
+			"aria-label": `A & "B"`,
+			height: "180",
+			id: "pay",
+			role: "img",
+			version: "1.1",
+			width: "320",
+			xmlns: "http://www.w3.org/2000/svg",
+		});
+	});
+
+	it("attributes match the root of svg", () => {
+		const RESULT = build({ id: "pay", size: 200, title: "Pay me" });
+		const ROOT = rootOf(RESULT.svg);
+
+		expect(Object.fromEntries([...ROOT.attributes].map((attribute) => [attribute.name, attribute.value]))).toEqual(
+			RESULT.attributes,
+		);
+	});
+
+	it("a responsive code has no width or height attribute, while its downloadSvg keeps them", () => {
+		const RESULT = build({ isResponsive: true, shouldGenerateDownloadUrl: true, size: 300 });
+
+		expect(RESULT.attributes).not.toHaveProperty("width");
+		expect(RESULT.attributes).not.toHaveProperty("height");
+		expect(rootOf(String(RESULT.downloadSvg)).getAttribute("width")).toBe("300");
+	});
+
+	it("content holds the title, the logo, and no root tag", () => {
+		const { content } = build({ logoInBase64: LOGO_DATA_URL, title: "Pay me" });
+
+		expect(content.startsWith("<title>Pay me</title>")).toBe(true);
+		expect(content).toContain(LOGO_DATA_URL);
+		expect(content).not.toMatch(/<svg[\s>]/);
+		expect(content).not.toContain("</svg>");
+	});
+
+	it("a failure carries only isSuccess and errorMessage", () => {
+		const RESULT = buildResult({ data: "" });
+
+		expect(Object.keys(RESULT).toSorted()).toEqual(["errorMessage", "isSuccess"]);
+		expect(RESULT.isSuccess).toBe(false);
+	});
+});
+
 describe("buildQrCode error correction level", () => {
 	it('defaults to "M" without a logo', () => {
 		expect(build({}).errorCorrectionLevel).toBe("M");
@@ -174,7 +240,7 @@ describe("buildQrCode size fallbacks", () => {
 	});
 
 	it("logoWidth and logoHeight fall back to logoSize", () => {
-		function logoBox(overrides: Partial<QrCodeProps>): (string | null)[] {
+		function logoBox(overrides: Partial<BuildProps>): (string | null)[] {
 			const IMAGE = parseSvg(build({ logoInBase64: LOGO_DATA_URL, ...overrides }).svg).querySelector("image");
 
 			return [IMAGE?.getAttribute("width") ?? null, IMAGE?.getAttribute("height") ?? null];
@@ -194,7 +260,7 @@ describe("buildQrCode size fallbacks", () => {
 });
 
 describe("buildQrCode shape fallbacks", () => {
-	function layerPath(overrides: Partial<QrCodeProps>, selector: string): string | null {
+	function layerPath(overrides: Partial<BuildProps>, selector: string): string | null {
 		return parseSvg(build(overrides).svg).querySelector(selector)?.getAttribute("d") ?? null;
 	}
 
@@ -405,7 +471,7 @@ describe("buildQrCode validation", () => {
 		{ label: "logoWidth -1", props: { logoWidth: -1 } },
 		{ label: "logoHeight NaN", props: { logoHeight: Number.NaN } },
 		{ label: "logoHeight Infinity", props: { logoHeight: Number.POSITIVE_INFINITY } },
-	] satisfies { label: string; props: Partial<QrCodeProps> }[])("fails for $label", ({ props }) => {
+	] satisfies { label: string; props: Partial<BuildProps> }[])("fails for $label", ({ props }) => {
 		const RESULT = buildResult(props);
 
 		expect(RESULT.isSuccess).toBe(false);
@@ -436,7 +502,7 @@ describe("buildQrCode validation", () => {
 
 			expect(() => {
 				// Some values are deliberately outside the prop types, as an untyped consumer could pass them
-				result = buildResult(props as Partial<QrCodeProps>);
+				result = buildResult(props as Partial<BuildProps>);
 			}).not.toThrow();
 			expect(result?.isSuccess).toBe(false);
 			expect(result?.isSuccess === false ? result.errorMessage.length : 0).toBeGreaterThan(0);
@@ -580,13 +646,50 @@ describe("buildQrCode id", () => {
 	);
 });
 
+// The expected strings are the outputs of the released v3.0.0 renderer for the same props (see `v3-golden-svgs.ts`)
+describe("buildQrCode v3 parity", () => {
+	it("a plain code renders the v3 markup", () => {
+		expect(build({ data: "HELLO" }).svg).toBe(V3_PLAIN_SVG);
+	});
+
+	it("an id and a title with & < > \" ' render the v3 markup", () => {
+		expect(build({ data: "HELLO", id: "qr-code", title: `Tom & Jerry <say> "hi" 'there'` }).svg).toBe(
+			V3_ID_AND_TITLE_SVG,
+		);
+	});
+
+	it("a responsive code with shouldGenerateDownloadUrl renders the v3 svg and download svg", () => {
+		const RESULT = build({ data: "HELLO", isResponsive: true, shouldGenerateDownloadUrl: true, size: 200 });
+
+		expect(RESULT.svg).toBe(V3_RESPONSIVE_SVG);
+		expect(RESULT.downloadSvg).toBe(V3_RESPONSIVE_DOWNLOAD_SVG);
+	});
+
+	it("a gradient, rounded background edges and non-square shapes render the v3 markup", () => {
+		const RESULT = build({
+			anchorsInnerShape: "rounded",
+			anchorsOuterShape: "extra-rounded",
+			data: "HELLO",
+			gradient: LINEAR_GRADIENT,
+			hasBackgroundRoundedEdges: true,
+			modulesShape: "tilted-square",
+		});
+
+		expect(RESULT.svg).toBe(V3_GRADIENT_SHAPES_SVG);
+	});
+
+	it("a base64 logo renders the v3 markup", () => {
+		expect(build({ data: "HELLO", logoInBase64: LOGO_DATA_URL }).svg).toBe(V3_BASE64_LOGO_SVG);
+	});
+});
+
 describe("buildQrCode XSS", () => {
 	it.each([
 		{ label: "color", props: { color: '"/><img src=x onerror=alert(1)>' } },
 		{ label: "backgroundColor", props: { backgroundColor: '"/><img src=x onerror=alert(1)>' } },
 		{ label: "title", props: { title: "</title><script>alert(1)</script><img src=x onerror=alert(1)>" } },
 		{ label: "logoInBase64", props: { logoInBase64: 'data:image/png;base64,"/><img src=x onerror=alert(1)>' } },
-	] satisfies { label: string; props: Partial<QrCodeProps> }[])("a $label payload injects no element", ({ props }) => {
+	] satisfies { label: string; props: Partial<BuildProps> }[])("a $label payload injects no element", ({ props }) => {
 		const RESULT = buildResult(props);
 		// Either outcome is safe: the payload is escaped, or generation fails and renders nothing
 		const INJECTED = RESULT.isSuccess ? parseSvg(RESULT.svg).querySelector("img, script, [onerror]") : null;

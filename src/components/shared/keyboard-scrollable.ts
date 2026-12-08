@@ -1,16 +1,15 @@
-import type { ActionReturn } from "svelte/action";
-
 /**
- * Svelte action making a scroll region keyboard-focusable (`tabindex="0"`) exactly while its content overflows
- * vertically, and removing the `tabindex` attribute otherwise. WCAG 2.1.1 (Keyboard): a scrollable region with no
- * focusable content must itself be focusable so keyboard users can scroll it.
+ * Svelte attachment (`Attachment<HTMLElement>`, applied with `{@attach keyboardScrollable}`) making a scroll region
+ * keyboard-focusable (`tabindex="0"`) exactly while its content overflows vertically, and removing the `tabindex`
+ * attribute otherwise. WCAG 2.1.1 (Keyboard): a scrollable region with no focusable content must itself be focusable
+ * so keyboard users can scroll it.
  *
  * Re-checks the overflow when the element's descendants change and, where `ResizeObserver` exists, when the element
- * resizes. Actions only run in the browser, so no SSR guard is needed.
+ * resizes. Attachments only run in the browser, so no SSR guard is needed.
  * @param node - Scroll region element.
- * @returns The action lifecycle, whose `destroy` disconnects every observer.
+ * @returns The cleanup, which disconnects every observer.
  */
-function keyboardScrollable(node: HTMLElement): ActionReturn {
+function keyboardScrollable(node: HTMLElement): () => void {
 	function updateTabIndex(): void {
 		if (node.scrollHeight > node.clientHeight) {
 			node.setAttribute("tabindex", "0");
@@ -29,11 +28,9 @@ function keyboardScrollable(node: HTMLElement): ActionReturn {
 
 	updateTabIndex();
 
-	return {
-		destroy(): void {
-			MUTATION_OBSERVER.disconnect();
-			RESIZE_OBSERVER?.disconnect();
-		},
+	return () => {
+		MUTATION_OBSERVER.disconnect();
+		RESIZE_OBSERVER?.disconnect();
 	};
 }
 

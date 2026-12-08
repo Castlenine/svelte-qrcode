@@ -1,5 +1,8 @@
 import type { AST } from "svelte-eslint-parser";
+import type { CompileOptions } from "svelte/compiler";
 import type { Rule } from "eslint";
+
+import { loadConfig } from "@sveltejs/load-config";
 
 import { defineConfig } from "eslint/config";
 import globals from "globals";
@@ -11,7 +14,24 @@ import sonarjs from "eslint-plugin-sonarjs";
 import svelte from "eslint-plugin-svelte";
 import tseslint from "typescript-eslint";
 
-import SVELTE_CONFIG from "./svelte.config.js";
+const SVELTE_CONFIG_RESULT = await loadConfig(import.meta.dirname, { traverse: false });
+
+// SvelteKit 3 keeps the Svelte config inside `sveltekit({...})` in vite.config.ts; without it the Svelte
+// parser silently loses the project's compiler options, so a missing or broken config must fail the lint
+if (SVELTE_CONFIG_RESULT == null || "error" in SVELTE_CONFIG_RESULT) {
+	throw new Error("eslint.config.ts: could not load the Svelte config from vite.config.ts", {
+		cause: SVELTE_CONFIG_RESULT?.error,
+	});
+}
+
+// `compilerOptions.runes` is a function (runes forced outside `node_modules`), and `eslint --cache` / `--concurrency`
+// reject function values in `languageOptions`. ESLint never lints `node_modules`, so the function is resolved once,
+// for a project file
+const { runes, ...otherCompilerOptions }: CompileOptions = SVELTE_CONFIG_RESULT.config.compilerOptions ?? {};
+const SVELTE_COMPILER_OPTIONS = {
+	...otherCompilerOptions,
+	runes: typeof runes === "function" ? runes({ filename: "src/lib/index.ts" }) : runes,
+};
 
 // ─── Local Rules ──────────────────────────────────────────────────────────────
 
@@ -70,6 +90,32 @@ const NO_SINGLE_QUOTED_DOUBLE_QUOTE = {
 		};
 	},
 };
+
+// ─── Fully Specified Imports ──────────────────────────────────────────────────
+
+// The string literal holding a module specifier: static and dynamic imports, re-exports, `import x = require()`,
+// `typeof import()` type queries, and the module path given to Vitest's `vi.mock` family
+const MODULE_SPECIFIER_SELECTOR =
+	":matches(ImportDeclaration, ExportNamedDeclaration, ExportAllDeclaration, ImportExpression, TSExternalModuleReference, TSImportType, CallExpression[callee.object.name='vi'][callee.property.name=/^(?:mock|doMock|unmock|doUnmock|importActual|importMock)$/]) > Literal";
+
+// esquery regex literals end at the first `/`, so the slash is written as `\x2F`
+const RELATIVE_OR_SUBPATH_SPECIFIER = String.raw`^(?:\.\.?\x2F|#)`;
+const TYPESCRIPT_EXTENSION = String.raw`\.[cm]?tsx?`;
+const FULLY_SPECIFIED_EXTENSION = String.raw`\.(?:js|svelte|json|css|svg)`;
+const QUERY_SUFFIX = String.raw`(?:\?[^?]*)?$`;
+
+const FULLY_SPECIFIED_IMPORT_RESTRICTIONS = [
+	{
+		selector: `${MODULE_SPECIFIER_SELECTOR}[value=/${RELATIVE_OR_SUBPATH_SPECIFIER}(?!.*(?:${TYPESCRIPT_EXTENSION}|${FULLY_SPECIFIED_EXTENSION})${QUERY_SUFFIX})/]`,
+		message:
+			"Fully specify relative and `#` imports: `.js` for TypeScript modules, `.svelte` for components (never `.ts`).",
+	},
+	{
+		selector: `${MODULE_SPECIFIER_SELECTOR}[value=/${RELATIVE_OR_SUBPATH_SPECIFIER}.*${TYPESCRIPT_EXTENSION}${QUERY_SUFFIX}/]`,
+		message:
+			"Import TypeScript modules through their `.js` ending, never `.ts`: the `.ts` source is resolved from the `.js` specifier.",
+	},
+] as const;
 
 const CONFIGURATION = defineConfig(
 	// ─── Global Ignores ───────────────────────────────────────────────────────────
@@ -153,22 +199,15 @@ const CONFIGURATION = defineConfig(
 	// ─── Svelte ───────────────────────────────────────────────────────────────────
 	svelte.configs.recommended,
 	{
-		rules: {
-			// SvelteKit 1's `$app/paths` has no `resolve()` to wrap links and `goto` targets with (the demo routes
-			// have no `paths.base` either)
-			"svelte/no-navigation-without-resolve": "off",
-		},
-	},
-	{
-		files: ["**/*.svelte"],
+		files: ["**/*.svelte", "**/*.svelte.ts", "**/*.svelte.js"],
 		languageOptions: {
 			parserOptions: {
 				projectService: true,
 				extraFileExtensions: [".svelte"],
 				parser: tseslint.parser,
-				// Only the keys svelte-eslint-parser reads: the full svelte.config.js carries functions (the adapter,
-				// the preprocessor) that `eslint --concurrency` cannot serialize
-				svelteConfig: { compilerOptions: SVELTE_CONFIG.compilerOptions },
+				// Only the keys svelte-eslint-parser reads: the full resolved SvelteKit 3 config carries functions
+				// (the adapter, the preprocessor) that `eslint --concurrency` cannot serialize
+				svelteConfig: { compilerOptions: SVELTE_COMPILER_OPTIONS },
 			},
 		},
 		rules: {
@@ -266,15 +305,16 @@ const CONFIGURATION = defineConfig(
 			"@typescript-eslint/no-unsafe-member-access": "warn",
 			"@typescript-eslint/no-unsafe-assignment": "warn",
 			"@typescript-eslint/no-unsafe-argument": "warn",
-			"@typescript-eslint/unbound-method": "off", // Svelte passes methods as references (on:click={handler}); this rule false-positives because Svelte handles binding internally
+			"@typescript-eslint/unbound-method": "off", // Svelte passes methods as references (onclick={handler}); this rule false-positives because Svelte handles binding internally
 			"@typescript-eslint/await-thenable": "warn",
 			"@typescript-eslint/no-unnecessary-type-assertion": "warn",
 			"@typescript-eslint/no-misused-promises": "warn",
 			"@typescript-eslint/no-floating-promises": "warn",
 
 			// ── Correctness (override recommended levels) ──
-			"no-undef": "off", // TypeScript compiler catches undefined variables; this rule false-positives on global types, ambient declarations, and Svelte store auto-subscriptions ($store)
-			"no-useless-assignment": "error",
+			"no-undef": "off", // TypeScript compiler catches undefined variables; this rule false-positives on global types, ambient declarations, and Svelte runes
+			"no-useless-assignment": "error", // May false-positive on Svelte $bindable() — value is read by parent via bind: directive (https://github.com/sveltejs/eslint-plugin-svelte/issues/1478).
+			// If you encounter a false positive for `no-useless-assignment` due to Svelte's $bindable() usage, add: `// eslint-disable-next-line no-useless-assignment -- $bindable() values are accessed by parents via Svelte's bind: directive (see eslint-plugin-svelte#1478)`
 			"no-loss-of-precision": "error",
 			"no-nonoctal-decimal-escape": "error",
 
@@ -288,6 +328,7 @@ const CONFIGURATION = defineConfig(
 				{ selector: "typeLike", format: ["PascalCase"] },
 				{ selector: "enumMember", format: ["UPPER_CASE"] },
 				{ selector: "objectLiteralProperty", format: null },
+				{ selector: "typeProperty", modifiers: ["requiresQuotes"], format: null },
 				{ selector: "objectLiteralMethod", format: ["camelCase"] },
 				{ selector: "classProperty", format: ["camelCase"] },
 				{ selector: "classProperty", modifiers: ["static"], format: ["camelCase", "UPPER_CASE"] },
@@ -376,6 +417,15 @@ const CONFIGURATION = defineConfig(
 		},
 	},
 
+	// ─── Fully Specified Imports ──────────────────────────────────────────────────
+	// The `src/lib/` blocks below replace this `no-restricted-syntax` array, so they repeat these restrictions
+	{
+		files: ["src/**", "*.ts", "*.js", ".commitlintrc.ts", ".ncurc.js"],
+		rules: {
+			"no-restricted-syntax": ["error", ...FULLY_SPECIFIED_IMPORT_RESTRICTIONS],
+		},
+	},
+
 	// ─── Override: Test Files ─────────────────────────────────────────────────────
 	{
 		files: ["**/*.test.ts", "**/*.spec.ts"],
@@ -399,6 +449,7 @@ const CONFIGURATION = defineConfig(
 	},
 
 	// ─── Override: Published Library ──────────────────────────────────────────────
+	// Peer floor svelte ^5.25.6: server-rendering a consumer's prop binding crashes before 5.25.6
 	{
 		files: ["src/lib/**"],
 		ignores: ["src/lib/**/*.test.ts"],
@@ -408,31 +459,75 @@ const CONFIGURATION = defineConfig(
 				{
 					patterns: [
 						{
-							group: [
-								"$components",
-								"$components/*",
-								"$playground",
-								"$playground/*",
-								"$routes",
-								"$routes/*",
-								"$shared",
-								"$shared/*",
-								"$test-helpers",
-								"$test-helpers/*",
-							],
+							regex: "^#(?:components|playground|routes|shared|test-helpers)(?![\\w-])",
 							message:
 								"Published `src/lib/` code must not import the demo components, the demo routes, or the test helpers.",
+						},
+						{
+							regex:
+								"^svelte/(?!(?:action|animate|easing|elements|events|legacy|motion|reactivity|reactivity/window|store|transition)$)",
+							message:
+								"src/lib must stay compatible with the svelte ^5.25.6 peer floor: import only the public `svelte/*` subpaths that 5.25.6 ships",
+						},
+					],
+					paths: [
+						{
+							name: "svelte",
+							allowImportNames: [
+								"Component",
+								"ComponentProps",
+								"Snippet",
+								"createRawSnippet",
+								"flushSync",
+								"getAllContexts",
+								"getContext",
+								"hasContext",
+								"hydrate",
+								"mount",
+								"onDestroy",
+								"onMount",
+								"setContext",
+								"tick",
+								"unmount",
+								"untrack",
+							],
+							message:
+								"src/lib must stay compatible with the svelte ^5.25.6 peer floor: import only the non-legacy `svelte` exports that 5.25.6 ships (no `afterUpdate`, `beforeUpdate` or `createEventDispatcher`)",
 						},
 					],
 				},
 			],
 			"no-restricted-syntax": [
 				"error",
+				...FULLY_SPECIFIED_IMPORT_RESTRICTIONS,
 				{
-					selector:
-						"ImportExpression[source.value=/^\\$(?:components|playground|routes|shared|test-helpers)(?![\\w-])/]",
+					selector: "ImportExpression[source.value=/^#(?:components|playground|routes|shared|test-helpers)(?![\\w-])/]",
 					message:
 						"Published `src/lib/` code must not import the demo components, the demo routes, or the test helpers.",
+				},
+				// Runes and template syntax added after Svelte 5.25.6
+				{
+					selector: "MemberExpression[object.name='$state'][property.name='eager']",
+					message: "src/lib must stay compatible with the svelte ^5.25.6 peer floor: `$state.eager` needs 5.41",
+				},
+				{
+					selector: "MemberExpression[object.name='$effect'][property.name='pending']",
+					message: "src/lib must stay compatible with the svelte ^5.25.6 peer floor: `$effect.pending` needs 5.36",
+				},
+				{
+					selector: "SvelteAttachTag",
+					message: "src/lib must stay compatible with the svelte ^5.25.6 peer floor: `{@attach}` needs 5.29",
+				},
+				{
+					selector:
+						":matches(SvelteScriptElement, SvelteMustacheTag, SvelteIfBlock, SvelteEachBlock, SvelteKeyBlock, SvelteDirective, SvelteSpreadAttribute, SvelteRenderTag, SvelteHTMLTag, SvelteConstTag) AwaitExpression:not(:function AwaitExpression)",
+					message:
+						"src/lib must stay compatible with the svelte ^5.25.6 peer floor: top-level, `$derived`, and template `await` need 5.36",
+				},
+				{
+					selector: "SvelteDeclarationTag",
+					message:
+						"`{const}`/`{let}` declaration tags need Svelte 5.56 — src/lib must stay compatible with the svelte ^5.25.6 peer floor; use `{@const}` or a script-level `$derived`",
 				},
 			],
 		},
@@ -445,16 +540,7 @@ const CONFIGURATION = defineConfig(
 				{
 					patterns: [
 						{
-							group: [
-								"$components",
-								"$components/*",
-								"$playground",
-								"$playground/*",
-								"$routes",
-								"$routes/*",
-								"$shared",
-								"$shared/*",
-							],
+							regex: "^#(?:components|playground|routes|shared)(?![\\w-])",
 							message: "`src/lib/` tests must not import the demo components or routes.",
 						},
 					],
@@ -462,13 +548,14 @@ const CONFIGURATION = defineConfig(
 			],
 			"no-restricted-syntax": [
 				"error",
+				...FULLY_SPECIFIED_IMPORT_RESTRICTIONS,
 				{
-					selector: "ImportExpression[source.value=/^\\$(?:components|playground|routes|shared)(?![\\w-])/]",
+					selector: "ImportExpression[source.value=/^#(?:components|playground|routes|shared)(?![\\w-])/]",
 					message: "`src/lib/` tests must not import the demo components or routes.",
 				},
 				{
 					selector:
-						"CallExpression[callee.object.name='vi'][callee.property.name=/^(?:mock|doMock|unmock|doUnmock|importActual|importMock)$/][arguments.0.value=/^\\$(?:components|playground|routes|shared)(?![\\w-])/]",
+						"CallExpression[callee.object.name='vi'][callee.property.name=/^(?:mock|doMock|unmock|doUnmock|importActual|importMock)$/][arguments.0.value=/^#(?:components|playground|routes|shared)(?![\\w-])/]",
 					message: "`src/lib/` tests must not mock or load the demo components or routes.",
 				},
 			],

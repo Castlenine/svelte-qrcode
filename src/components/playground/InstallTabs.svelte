@@ -1,37 +1,48 @@
 <!--
 @component
 Install command for npm, pnpm, yarn and bun, as an accessible tab list (arrow keys, Home and End move between tabs),
-with a copy button.
+with a copy button. The commands install the selected package version: v3 through the `legacy` dist-tag.
 
 &nbsp;
 
 Usage:
 ```svelte
-<InstallTabs />
+<InstallTabs version="v4" />
 ```
 -->
 
 <script lang="ts">
+	import type { PackageVersion } from "./options.js";
+
 	import { tick } from "svelte";
 
-	import CopyButton from "$shared/CopyButton.svelte";
-	import { PACKAGE_NAME } from "$shared/sample-values";
+	import CopyButton from "#shared/CopyButton.svelte";
+	import { PACKAGE_NAME } from "#shared/sample-values.js";
+
+	export interface Props {
+		/** Package version the commands install. **Required.** */
+		version: PackageVersion;
+	}
 
 	interface PackageManager {
 		command: string;
 		name: string;
 	}
 
-	const PACKAGE_MANAGERS: readonly PackageManager[] = [
-		{ command: `npm install --save-dev ${PACKAGE_NAME}`, name: "npm" },
-		{ command: `pnpm add --save-dev ${PACKAGE_NAME}`, name: "pnpm" },
-		{ command: `yarn add --dev ${PACKAGE_NAME}`, name: "yarn" },
-		{ command: `bun add --dev ${PACKAGE_NAME}`, name: "bun" },
-	] as const;
+	const { version }: Props = $props();
 
-	const tabElements: (HTMLButtonElement | null)[] = [];
+	const tabElements = $state<(HTMLButtonElement | null)[]>([]);
 
-	let selectedIndex = 0;
+	let selectedIndex = $state(0);
+
+	const PACKAGE_SPECIFIER = $derived(version === "v3" ? `${PACKAGE_NAME}@legacy` : PACKAGE_NAME);
+	const PACKAGE_MANAGERS: readonly PackageManager[] = $derived([
+		{ command: `npm install --save-dev ${PACKAGE_SPECIFIER}`, name: "npm" },
+		{ command: `pnpm add --save-dev ${PACKAGE_SPECIFIER}`, name: "pnpm" },
+		{ command: `yarn add --dev ${PACKAGE_SPECIFIER}`, name: "yarn" },
+		{ command: `bun add --dev ${PACKAGE_SPECIFIER}`, name: "bun" },
+	]);
+	const SELECTED_MANAGER = $derived(PACKAGE_MANAGERS[selectedIndex]);
 
 	/**
 	 * Selects a tab and moves the focus to it.
@@ -70,8 +81,6 @@ Usage:
 	function selectTab(index: number): void {
 		selectedIndex = index;
 	}
-
-	$: selectedManager = PACKAGE_MANAGERS[selectedIndex];
 </script>
 
 <div class="install">
@@ -81,21 +90,25 @@ Usage:
 				<button
 					id="install-tab-{manager.name}"
 					class="tab"
-					tabindex={index === selectedIndex ? 0 : -1}
 					type="button"
 					role="tab"
+					tabindex={index === selectedIndex ? 0 : -1}
 					aria-controls="install-panel"
 					aria-selected={index === selectedIndex}
 					bind:this={tabElements[index]}
-					on:click={() => selectTab(index)}
-					on:keydown={handleTabKeydown}>{manager.name}</button>
+					onclick={() => selectTab(index)}
+					onkeydown={handleTabKeydown}>
+					{manager.name}
+				</button>
 			{/each}
 		</div>
-		<CopyButton text={selectedManager.command} />
+		<CopyButton text={SELECTED_MANAGER.command} />
 	</div>
-	<div id="install-panel" class="install-panel" role="tabpanel" aria-labelledby="install-tab-{selectedManager.name}">
-		<code class="install-command"
-			><span class="install-prompt" aria-hidden="true">$</span> {selectedManager.command}</code>
+	<div id="install-panel" class="install-panel" role="tabpanel" aria-labelledby="install-tab-{SELECTED_MANAGER.name}">
+		<code class="install-command">
+			<span class="install-prompt" aria-hidden="true">$</span>
+			{SELECTED_MANAGER.command}
+		</code>
 	</div>
 </div>
 

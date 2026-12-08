@@ -11,28 +11,29 @@ Usage:
 -->
 
 <script lang="ts">
-	import type { GradientOptions } from "./options";
+	import type { GradientOptions } from "./options.js";
 
 	import ChoicePills from "./ChoicePills.svelte";
 	import ColorField from "./ColorField.svelte";
-	import { NUMBER_RANGES } from "./options";
+	import { NUMBER_RANGES } from "./options.js";
 	import RangeField from "./RangeField.svelte";
 	import ToggleField from "./ToggleField.svelte";
 
-	/** Gradient controls (bindable). **Required.** */
-	export let gradient: GradientOptions;
+	export interface Props {
+		/** Prefix of the control ids and radio names; unique per page. **Required.** */
+		idPrefix: string;
+		/** Visible label of the enable switch. **Required.** */
+		label: string;
+		/** Gradient controls (bindable). **Required.** */
+		gradient: GradientOptions;
+		/**
+		 * Short explanation shown under the label.
+		 * @default ""
+		 */
+		hint?: string;
+	}
 
-	/** Prefix of the control ids and radio names; unique per page. **Required.** */
-	export let idPrefix: string;
-
-	/** Visible label of the enable switch. **Required.** */
-	export let label: string;
-
-	/**
-	 * Short explanation shown under the label.
-	 * @default ""
-	 */
-	export let hint = "";
+	let { idPrefix, label, gradient = $bindable(), hint = "" }: Props = $props();
 
 	const GRADIENT_TYPE_CHOICES = [
 		{ label: "Linear", value: "linear" },

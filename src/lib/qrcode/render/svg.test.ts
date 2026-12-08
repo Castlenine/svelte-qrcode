@@ -1,15 +1,15 @@
-import type { Fill, RenderLogo, RenderOptions } from "./svg";
-import type { Gradient } from "$lib/qrcode/types";
-import type { QrMatrix } from "$lib/qrcode/encoder/encode";
+import type { Fill, RenderLogo, RenderOptions } from "./svg.js";
+import type { Gradient } from "#lib/qrcode/types.js";
+import type { QrMatrix } from "#lib/qrcode/encoder/encode.js";
 
 import { describe, expect, it } from "vitest";
 
-import { ANCHOR_POSITIONS, ANCHORS_INNER_SHAPES, ANCHORS_OUTER_SHAPES, MODULES_SHAPES } from "$lib/qrcode/types";
-import { encodeQrCode } from "$lib/qrcode/encoder/encode";
+import { ANCHOR_POSITIONS, ANCHORS_INNER_SHAPES, ANCHORS_OUTER_SHAPES, MODULES_SHAPES } from "#lib/qrcode/types.js";
+import { encodeQrCode } from "#lib/qrcode/encoder/encode.js";
 
-import { BLACK, makeAnchorsFills, makeOptions, parseSvg, SVG_NAMESPACE } from "$test-helpers/render-svg";
+import { BLACK, makeAnchorsFills, makeOptions, parseSvg, SVG_NAMESPACE } from "#test-helpers/render-svg.js";
 
-import { renderQrCodeSvg } from "./svg";
+import { renderQrCodeSvg } from "./svg.js";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -125,6 +125,113 @@ describe("renderQrCodeSvg", () => {
 			expect(ROOT.getAttribute("width")).toBe("300");
 			expect(ROOT.getAttribute("height")).toBe("150");
 			expect(ROOT.hasAttribute("viewBox")).toBe(true);
+		});
+	});
+
+	describe("result shape", () => {
+		/** Escapes an attribute value the way the expected markup writes it (`escape.test.ts` pins this mapping). */
+		function escapeAttributeValue(value: string): string {
+			return value
+				.replaceAll("&", "&amp;")
+				.replaceAll("<", "&lt;")
+				.replaceAll(">", "&gt;")
+				.replaceAll('"', "&quot;")
+				.replaceAll("'", "&#39;");
+		}
+
+		function assemble(attributes: object, content: string): string {
+			const ATTRIBUTES_MARKUP = Object.entries(attributes)
+				.map(([name, value]) => ` ${name}="${escapeAttributeValue(String(value))}"`)
+				.join("");
+
+			return `<svg${ATTRIBUTES_MARKUP}>${content}</svg>`;
+		}
+
+		it.each([
+			["the defaults", {}],
+			["an id and a title with markup characters", { idPrefix: "my-code", title: `Tom & "Jerry" <'x'>` }],
+			["a responsive code", { isResponsive: true }],
+			["a logo and a gradient", { logo: LOGO, modulesFill: gradientFill(TWO_STOP_GRADIENT.colorStops, 45) }],
+		] satisfies [string, Partial<RenderOptions>][])(
+			"svg is <svg>, then each attribute escaped in order, then content, then </svg> for %s",
+			(_, overrides) => {
+				const { attributes, content, svg } = render(overrides);
+
+				expect(svg).toBe(assemble(attributes, content));
+			},
+		);
+
+		it("lists the attributes role, aria-label, xmlns, version, width, height, viewBox in that order", () => {
+			const { attributes } = render({ height: 150, isResponsive: false, width: 300 });
+
+			expect(Object.keys(attributes)).toEqual(["role", "aria-label", "xmlns", "version", "width", "height", "viewBox"]);
+			expect(attributes).toMatchObject({
+				"aria-label": "QR code",
+				height: "150",
+				role: "img",
+				version: "1.1",
+				width: "300",
+				xmlns: SVG_NAMESPACE,
+			});
+		});
+
+		it("puts id first when an id prefix is set", () => {
+			const { attributes } = render({ idPrefix: "my-code" });
+
+			expect(Object.keys(attributes)[0]).toBe("id");
+			expect(attributes.id).toBe("my-code");
+		});
+
+		it("omits width and height when responsive", () => {
+			const { attributes } = render({ height: 150, isResponsive: true, width: 300 });
+
+			expect(Object.keys(attributes)).toEqual(["role", "aria-label", "xmlns", "version", "viewBox"]);
+		});
+
+		it("keeps the viewBox of the parsed svg", () => {
+			const { attributes, svg } = render({ height: 150, width: 300 });
+
+			expect(attributes.viewBox).toBe(parseSvg(svg).documentElement.getAttribute("viewBox"));
+			expect(attributes.viewBox.length).toBeGreaterThan(0);
+		});
+
+		it("holds the title raw in aria-label and escaped in svg", () => {
+			const { attributes, svg } = render({ title: 'Tom & "Jerry"' });
+
+			expect(attributes["aria-label"]).toBe('Tom & "Jerry"');
+			expect(svg).toContain('aria-label="Tom &amp; &quot;Jerry&quot;"');
+		});
+
+		it("starts content with a <title> for a non-blank title", () => {
+			const { content } = render({ title: "Pay me" });
+
+			expect(content.startsWith("<title>Pay me</title>")).toBe(true);
+		});
+
+		it.each([
+			["undefined", undefined],
+			["empty", ""],
+			["whitespace only", "  \t "],
+		])("has no <title> in content for a(n) %s title", (_, title) => {
+			const { attributes, content } = render({ title });
+
+			expect(content).not.toContain("<title");
+			expect(attributes["aria-label"]).toBe("QR code");
+		});
+
+		it("contains no root <svg> or </svg> tag in content", () => {
+			const { content } = render({ idPrefix: "q", logo: LOGO, title: "Pay me" });
+
+			expect(content).not.toMatch(/<svg[\s>]/);
+			expect(content).not.toContain("</svg>");
+			expect(content.length).toBeGreaterThan(0);
+		});
+
+		it("escapes a consumer title inside content", () => {
+			const { content } = render({ title: "<script>alert(1)</script> & co" });
+
+			expect(content).toContain("<title>&lt;script&gt;alert(1)&lt;/script&gt; &amp; co</title>");
+			expect(content).not.toContain("<script>");
 		});
 	});
 

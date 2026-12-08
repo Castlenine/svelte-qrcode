@@ -1,5 +1,5 @@
-import type { DownloadFileFormat } from "./download";
-import type { ImageLoadingStub } from "$test-helpers/browser-stubs";
+import type { DownloadFileFormat } from "./download.js";
+import type { ImageLoadingStub } from "#test-helpers/browser-stubs.js";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -9,9 +9,9 @@ import {
 	stubCanvas,
 	stubImageLoading,
 	stubObjectUrls,
-} from "$test-helpers/browser-stubs";
+} from "#test-helpers/browser-stubs.js";
 
-import { createDownloadUrl, DOWNLOAD_FILE_FORMATS } from "./download";
+import { createDownloadUrl, DOWNLOAD_FILE_FORMATS } from "./download.js";
 
 // ─── Fixtures ───────────────────────────────────────────────────────────────────
 
@@ -62,7 +62,12 @@ describe("createDownloadUrl svg", () => {
 	});
 
 	it("rejects with a readable Error when URL.createObjectURL is missing", async () => {
-		// jsdom has no URL.createObjectURL: no stub here
+		// Node's own URL.createObjectURL shows through jsdom, so this test removes it (unstubGlobals restores URL)
+		class UrlWithoutObjectUrls extends URL {}
+
+		Object.defineProperty(UrlWithoutObjectUrls, "createObjectURL", { value: undefined });
+		vi.stubGlobal("URL", UrlWithoutObjectUrls);
+
 		await expect(createDownloadUrl({ fileFormat: "svg", height: 200, svg: SVG, width: 300 })).rejects.toThrow(
 			/createObjectURL/,
 		);

@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.0] - 2026-12-08
+
+### Breaking Changes
+
+- Svelte 5 only: the `svelte` peer range is `^5.25.6` (Svelte 5.0.0 to 5.25.5 crash during SSR whenever a component prop is bound). Svelte 3 and 4 projects use v3.x.y, published under the npm dist-tag `legacy`
+- Events are replaced by callback props that receive the former `event.detail` directly: `onQrCodeGenerated` and `onQrCodeRegeneratedWithLogo` (`{ version, errorCorrectionLevel, mode }`), `onQrCodeGenerationFailed` (error message), `onDownloadUrlGenerated` (`{ url, fileFormat }`) and `onDownloadUrlGenerationFailed` (error message). `on:` directives no longer work, including in legacy-mode (non-runes) parents
+- Turning `shouldGenerateDownloadUrl` off revokes the current download URL (it was kept until the component was destroyed)
+
+### Added
+
+- `bind:downloadUrl` — the current `blob:` download URL, `undefined` until one is issued, reset to `undefined` when a later generation fails or `shouldGenerateDownloadUrl` is turned off
+- `loading` snippet, rendered while `shouldWaitForLogo` hides the code, and `failed` snippet, rendered with the error message instead of the code when the generation fails
+- Any other attribute (`class`, `style`, `data-*`, `aria-describedby`, event handlers, …) is forwarded to the rendered `<svg>`; the attributes the component sets itself (`id`, `role`, `aria-label`, `xmlns`, `version`, `width`, `height`, `viewBox`) take precedence
+- Type exports: `QrCodeProps`, `QrCodeGeneratedCallback`, `QrCodeGenerationFailedCallback`, `DownloadUrlGeneratedCallback` and `DownloadUrlGenerationFailedCallback`
+- The demo's code example has a v3/v4 selector
+
+### Changed
+
+- 4.x is published under the npm dist-tag `latest`
+- The shipped component is plain JavaScript (TypeScript is stripped at packaging), and every relative import has an explicit extension (`.js`, `.svelte`)
+- `exports` declares only the `types` and `svelte` conditions; the `import` condition and the non-standard top-level `import` field are removed (Svelte toolchains resolve the `svelte` condition)
+- Internal path aliases are Node `#` subpath imports; consumers are not affected
+- The rendered SVG is unchanged: the same props produce the same markup as 3.0.x
+
+### Fixed
+
+- With TypeScript `moduleResolution` `"node16"` or `"nodenext"`, the package's internal type imports resolved to `any`; the component props and exported types are now typed correctly
+
 ## [3.0.1] - 2026-12-08
 
 ### Fixed
@@ -139,6 +167,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `QRCode` component with no dependencies: `content`, `errorCorrection`, `size`, `padding`, `color`, `backgroundColor` and `isResponsive`
 
+[4.0.0]: https://github.com/Castlenine/svelte-qrcode/compare/v3.0.1...v4.0.0
 [3.0.1]: https://github.com/Castlenine/svelte-qrcode/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/Castlenine/svelte-qrcode/compare/v2.3.0...v3.0.0
 [2.3.0]: https://github.com/Castlenine/svelte-qrcode/compare/v2.2.0...v2.3.0

@@ -7,30 +7,32 @@ Collapsible group of playground options (native `<details>`); its content render
 Usage:
 ```svelte
 <OptionGroup title="Data" summary="Text, URL or any string" isOpen>
-	<textarea bind:value={data} />
+	<textarea bind:value={data}></textarea>
 </OptionGroup>
 ```
-
-&nbsp;
-
-@slot default {} - The group's fields.
 -->
 
 <script lang="ts">
-	/** Group heading. **Required.** */
-	export let title: string;
+	import type { Snippet } from "svelte";
 
-	/**
-	 * One-line description shown next to the heading.
-	 * @default ""
-	 */
-	export let summary = "";
+	export interface Props {
+		/** The group's fields. **Required.** */
+		children: Snippet;
+		/** Group heading. **Required.** */
+		title: string;
+		/**
+		 * Whether the group is expanded (bindable).
+		 * @default false
+		 */
+		isOpen?: boolean;
+		/**
+		 * One-line description shown next to the heading.
+		 * @default ""
+		 */
+		summary?: string;
+	}
 
-	/**
-	 * Whether the group is expanded (bindable).
-	 * @default false
-	 */
-	export let isOpen = false;
+	let { children, title, isOpen = $bindable(false), summary = "" }: Props = $props();
 </script>
 
 <details class="option-group" bind:open={isOpen}>
@@ -45,7 +47,7 @@ Usage:
 	</summary>
 	{#if isOpen}
 		<div class="option-group-body">
-			<slot></slot>
+			{@render children()}
 		</div>
 	{/if}
 </details>

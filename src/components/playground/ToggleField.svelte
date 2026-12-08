@@ -11,26 +11,27 @@ Usage:
 -->
 
 <script lang="ts">
-	/** Visible label. **Required.** */
-	export let label: string;
+	export interface Props {
+		/** Visible label. **Required.** */
+		label: string;
+		/**
+		 * Whether the switch is on (bindable).
+		 * @default false
+		 */
+		isChecked?: boolean;
+		/**
+		 * Short explanation shown under the label.
+		 * @default ""
+		 */
+		hint?: string;
+		/**
+		 * Disables the switch.
+		 * @default false
+		 */
+		isDisabled?: boolean;
+	}
 
-	/**
-	 * Whether the switch is on (bindable).
-	 * @default false
-	 */
-	export let isChecked = false;
-
-	/**
-	 * Disables the switch.
-	 * @default false
-	 */
-	export let isDisabled = false;
-
-	/**
-	 * Short explanation shown under the label.
-	 * @default ""
-	 */
-	export let hint = "";
+	let { label, isChecked = $bindable(false), hint = "", isDisabled = false }: Props = $props();
 </script>
 
 <label class="toggle" class:is-disabled={isDisabled}>

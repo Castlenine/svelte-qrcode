@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { keyboardScrollable } from "./keyboard-scrollable";
+import { keyboardScrollable } from "./keyboard-scrollable.js";
 // ─── Helpers ────────────────────────────────────────────────────────────────────
 
 interface Layout {
@@ -253,12 +253,18 @@ describe("keyboardScrollable without ResizeObserver", () => {
 	});
 });
 
-describe("keyboardScrollable destroy", () => {
-	it("ignores descendant changes after destroy", async () => {
-		const { layout, node } = createScrollRegion({ clientHeight: 200, scrollHeight: 100 });
-		const ACTION = keyboardScrollable(node);
+describe("keyboardScrollable cleanup", () => {
+	it("returns a cleanup function", () => {
+		const { node } = createScrollRegion({ clientHeight: 200, scrollHeight: 100 });
 
-		ACTION.destroy?.();
+		expect(typeof keyboardScrollable(node)).toBe("function");
+	});
+
+	it("ignores descendant changes after cleanup", async () => {
+		const { layout, node } = createScrollRegion({ clientHeight: 200, scrollHeight: 100 });
+		const CLEANUP = keyboardScrollable(node);
+
+		CLEANUP();
 		layout.scrollHeight = 400;
 		node.append(document.createElement("p"));
 		await flushObservers();
@@ -266,15 +272,38 @@ describe("keyboardScrollable destroy", () => {
 		expect(node.hasAttribute("tabindex")).toBe(false);
 	});
 
+	it("keeps an overflowing region's tabindex after cleanup when the content then fits", async () => {
+		const { layout, node } = createScrollRegion({ clientHeight: 200, scrollHeight: 400 });
+		const CHILD = document.createElement("p");
+		node.append(CHILD);
+		const CLEANUP = keyboardScrollable(node);
+
+		CLEANUP();
+		layout.scrollHeight = 100;
+		CHILD.remove();
+		await flushObservers();
+
+		expect(node.getAttribute("tabindex")).toBe("0");
+	});
+
 	it("disconnects the ResizeObserver", () => {
 		const INSTANCES = stubResizeObserver();
 		const { node } = createScrollRegion({ clientHeight: 200, scrollHeight: 100 });
-		const ACTION = keyboardScrollable(node);
+		const CLEANUP = keyboardScrollable(node);
 
-		ACTION.destroy?.();
+		CLEANUP();
 
-		expect(INSTANCES.length).toBeGreaterThan(0);
-		expect(INSTANCES.every((instance) => instance.isDisconnected)).toBe(true);
+		expect([INSTANCES.length > 0, INSTANCES.every((instance) => instance.isDisconnected)]).toEqual([true, true]);
+	});
+
+	it("cleans up without throwing where ResizeObserver is missing", () => {
+		vi.stubGlobal("ResizeObserver", undefined);
+		const { node } = createScrollRegion({ clientHeight: 200, scrollHeight: 100 });
+		const CLEANUP = keyboardScrollable(node);
+
+		expect(() => {
+			CLEANUP();
+		}).not.toThrow();
 	});
 });
 
