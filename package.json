@@ -40,6 +40,7 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build && pnpm package",
+    "build:cloudflare": "vite build",
     "preview": "vite preview",
     "package": "svelte-kit sync && svelte-package && publint",
     "prepare": "svelte-kit sync",
