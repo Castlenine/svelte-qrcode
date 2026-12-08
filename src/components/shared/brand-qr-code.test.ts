@@ -1,17 +1,17 @@
-import type { BuildSuccess, QrCodeProps } from "$lib/qrcode/build";
-import type { DegradeOptions, RgbaImage } from "$test-helpers/decode-qr";
+import type { BuildSuccess, QrCodeProps } from "$lib/qrcode/build.js";
+import type { DegradeOptions, RgbaImage } from "$test-helpers/decode-qr.js";
 
 import { readFileSync } from "node:fs";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { DEFAULT_QR_CODE_PROPS } from "$lib/index";
-import { buildQrCode } from "$lib/qrcode/build";
+import { DEFAULT_QR_CODE_PROPS } from "$lib/index.js";
+import { buildQrCode } from "$lib/qrcode/build.js";
 
-import { addWhiteMargin, decodeRgba, degrade, ensureZxing, rasterizeSvg } from "$test-helpers/decode-qr";
-import { ensureResvg } from "$test-helpers/render-svg";
+import { addWhiteMargin, decodeRgba, degrade, ensureZxing, rasterizeSvg } from "$test-helpers/decode-qr.js";
+import { ensureResvg } from "$test-helpers/render-svg.js";
 
-import { BRAND_QR_CODE_PROPS } from "./brand-qr-code";
+import { BRAND_QR_CODE_PROPS } from "./brand-qr-code.js";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 

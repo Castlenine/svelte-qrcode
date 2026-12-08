@@ -1,4 +1,4 @@
-import type { Gradient, Shape } from "$lib/index";
+import type { Gradient, Shape } from "$lib/index.js";
 
 /** Props of the brand QR code, shared by the playground hero and the generated favicon. */
 interface BrandQrCodeProps {

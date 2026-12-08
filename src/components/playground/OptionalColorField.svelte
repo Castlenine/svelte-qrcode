@@ -11,7 +11,7 @@ Usage:
 -->
 
 <script lang="ts">
-	import type { OptionalColor } from "./options";
+	import type { OptionalColor } from "./options.js";
 
 	import ToggleField from "./ToggleField.svelte";
 

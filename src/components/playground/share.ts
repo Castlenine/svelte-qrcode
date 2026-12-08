@@ -5,10 +5,16 @@ import type {
 	NumberRange,
 	OptionalColor,
 	PlaygroundOptions,
-} from "./options";
-import type { TypeNumber } from "$lib/index";
+} from "./options.js";
+import type { TypeNumber } from "$lib/index.js";
 
-import { ANCHORS_INNER_SHAPES, ANCHORS_OUTER_SHAPES, DOWNLOAD_FILE_FORMATS, MODULES_SHAPES, SHAPES } from "$lib/index";
+import {
+	ANCHORS_INNER_SHAPES,
+	ANCHORS_OUTER_SHAPES,
+	DOWNLOAD_FILE_FORMATS,
+	MODULES_SHAPES,
+	SHAPES,
+} from "$lib/index.js";
 
 import {
 	createDefaultOptions,
@@ -18,7 +24,7 @@ import {
 	MAX_DATA_LENGTH,
 	MAX_TITLE_LENGTH,
 	NUMBER_RANGES,
-} from "./options";
+} from "./options.js";
 
 /** Parses one untrusted value into a normalized option value, or `undefined` when it is invalid. */
 type OptionParser<T> = (value: unknown) => T | undefined;

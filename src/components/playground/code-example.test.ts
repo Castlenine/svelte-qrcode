@@ -1,15 +1,15 @@
-import type { PlaygroundQrCodeProps } from "./options";
+import type { PlaygroundQrCodeProps } from "./options.js";
 
 import { compile, parse } from "svelte/compiler";
 
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_QR_CODE_PROPS } from "$lib/index";
+import { DEFAULT_QR_CODE_PROPS } from "$lib/index.js";
 
-import { LIGHTNING_LOGO_IN_BASE64 } from "$shared/sample-values";
+import { LIGHTNING_LOGO_IN_BASE64 } from "$shared/sample-values.js";
 
-import { buildCodeExample } from "./code-example";
-import { buildQrCodeProps, createDefaultOptions } from "./options";
+import { buildCodeExample } from "./code-example.js";
+import { buildQrCodeProps, createDefaultOptions } from "./options.js";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

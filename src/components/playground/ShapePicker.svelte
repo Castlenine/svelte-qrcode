@@ -11,9 +11,9 @@ Usage:
 -->
 
 <script lang="ts" generics="T extends string">
-	import type { ShapeTile } from "./shape-tiles";
+	import type { ShapeTile } from "./shape-tiles.js";
 
-	import { QRCode } from "$lib/index";
+	import { QRCode } from "$lib/index.js";
 
 	/** Visible group label. **Required.** */
 	export let label: string;

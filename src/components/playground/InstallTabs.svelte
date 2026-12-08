@@ -15,7 +15,7 @@ Usage:
 	import { tick } from "svelte";
 
 	import CopyButton from "$shared/CopyButton.svelte";
-	import { PACKAGE_NAME } from "$shared/sample-values";
+	import { PACKAGE_NAME } from "$shared/sample-values.js";
 
 	interface PackageManager {
 		command: string;

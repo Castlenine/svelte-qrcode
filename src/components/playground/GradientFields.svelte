@@ -11,11 +11,11 @@ Usage:
 -->
 
 <script lang="ts">
-	import type { GradientOptions } from "./options";
+	import type { GradientOptions } from "./options.js";
 
 	import ChoicePills from "./ChoicePills.svelte";
 	import ColorField from "./ColorField.svelte";
-	import { NUMBER_RANGES } from "./options";
+	import { NUMBER_RANGES } from "./options.js";
 	import RangeField from "./RangeField.svelte";
 	import ToggleField from "./ToggleField.svelte";
 

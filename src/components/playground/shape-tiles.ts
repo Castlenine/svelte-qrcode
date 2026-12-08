@@ -1,7 +1,7 @@
-import type { AnchorsInnerShape, AnchorsOuterShape, ModulesShape, Shape } from "$lib/index";
-import type { InheritableShape, PlaygroundQrCodeProps } from "./options";
+import type { AnchorsInnerShape, AnchorsOuterShape, ModulesShape, Shape } from "$lib/index.js";
+import type { InheritableShape, PlaygroundQrCodeProps } from "./options.js";
 
-import { ANCHORS_INNER_SHAPES, ANCHORS_OUTER_SHAPES, MODULES_SHAPES, SHAPES } from "$lib/index";
+import { ANCHORS_INNER_SHAPES, ANCHORS_OUTER_SHAPES, MODULES_SHAPES, SHAPES } from "$lib/index.js";
 
 /** Shape props a tile renders its sample with. */
 type ShapeTileProps = Partial<

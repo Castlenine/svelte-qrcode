@@ -71,6 +71,34 @@ const NO_SINGLE_QUOTED_DOUBLE_QUOTE = {
 	},
 };
 
+// ─── Fully Specified Imports ──────────────────────────────────────────────────
+
+// The string literal holding a module specifier: static and dynamic imports, re-exports, `import x = require()`,
+// `typeof import()` type queries, and the module path given to Vitest's `vi.mock` family
+const MODULE_SPECIFIER_SELECTOR =
+	":matches(ImportDeclaration, ExportNamedDeclaration, ExportAllDeclaration, ImportExpression, TSExternalModuleReference, TSImportType, CallExpression[callee.object.name='vi'][callee.property.name=/^(?:mock|doMock|unmock|doUnmock|importActual|importMock)$/]) > Literal";
+
+// esquery regex literals end at the first `/`, so the slash is written as `\x2F`. Bare `.`, `..` and `$lib` count too;
+// SvelteKit's own `$app/*` and `$env/*` modules are not files and stay unmatched
+const RELATIVE_OR_ALIAS_SPECIFIER = String.raw`^(?:\.\.?(?:\x2F|$)|\$(?:lib|components|playground|shared|test-helpers|routes)(?:\x2F|$))`;
+const TYPESCRIPT_EXTENSION = String.raw`\.[cm]?tsx?`;
+// Any file extension (`.js`, `.svelte`, `.png`, …); a `.ts` ending is reported by the second restriction instead
+const FULLY_SPECIFIED_EXTENSION = String.raw`\.[A-Za-z0-9]+`;
+const QUERY_SUFFIX = String.raw`(?:\?[^?]*)?$`;
+
+const FULLY_SPECIFIED_IMPORT_RESTRICTIONS = [
+	{
+		selector: `${MODULE_SPECIFIER_SELECTOR}[value=/${RELATIVE_OR_ALIAS_SPECIFIER}(?!.*(?:${TYPESCRIPT_EXTENSION}|${FULLY_SPECIFIED_EXTENSION})${QUERY_SUFFIX})/]`,
+		message:
+			"Fully specify relative and `$` alias imports: `.js` for TypeScript modules, `.svelte` for components (never `.ts`).",
+	},
+	{
+		selector: `${MODULE_SPECIFIER_SELECTOR}[value=/${RELATIVE_OR_ALIAS_SPECIFIER}.*${TYPESCRIPT_EXTENSION}${QUERY_SUFFIX}/]`,
+		message:
+			"Import TypeScript modules through their `.js` ending, never `.ts`: the `.ts` source is resolved from the `.js` specifier.",
+	},
+] as const;
+
 const CONFIGURATION = defineConfig(
 	// ─── Global Ignores ───────────────────────────────────────────────────────────
 	{
@@ -376,6 +404,15 @@ const CONFIGURATION = defineConfig(
 		},
 	},
 
+	// ─── Fully Specified Imports ──────────────────────────────────────────────────
+	// The `src/lib/` blocks below replace this `no-restricted-syntax` array, so they repeat these restrictions
+	{
+		files: ["src/**", "*.ts", "*.js", ".commitlintrc.ts", ".ncurc.js"],
+		rules: {
+			"no-restricted-syntax": ["error", ...FULLY_SPECIFIED_IMPORT_RESTRICTIONS],
+		},
+	},
+
 	// ─── Override: Test Files ─────────────────────────────────────────────────────
 	{
 		files: ["**/*.test.ts", "**/*.spec.ts"],
@@ -428,6 +465,7 @@ const CONFIGURATION = defineConfig(
 			],
 			"no-restricted-syntax": [
 				"error",
+				...FULLY_SPECIFIED_IMPORT_RESTRICTIONS,
 				{
 					selector:
 						"ImportExpression[source.value=/^\\$(?:components|playground|routes|shared|test-helpers)(?![\\w-])/]",
@@ -462,6 +500,7 @@ const CONFIGURATION = defineConfig(
 			],
 			"no-restricted-syntax": [
 				"error",
+				...FULLY_SPECIFIED_IMPORT_RESTRICTIONS,
 				{
 					selector: "ImportExpression[source.value=/^\\$(?:components|playground|routes|shared)(?![\\w-])/]",
 					message: "`src/lib/` tests must not import the demo components or routes.",

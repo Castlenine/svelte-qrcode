@@ -1,9 +1,9 @@
-import type { PlaygroundOptions } from "./options";
+import type { PlaygroundOptions } from "./options.js";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createDefaultOptions, MAX_DATA_LENGTH, MAX_TITLE_LENGTH } from "./options";
-import { decodeOptionsHash, encodeOptionsHash } from "./share";
+import { createDefaultOptions, MAX_DATA_LENGTH, MAX_TITLE_LENGTH } from "./options.js";
+import { decodeOptionsHash, encodeOptionsHash } from "./share.js";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

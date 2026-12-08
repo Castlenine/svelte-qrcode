@@ -60,7 +60,7 @@ The published package is built from `src/lib/` into `dist/`:
 
 The demo is never published: `src/routes/` holds the playground (`/`) and `/gallery` (every shape plus the sample codes), with shared demo components in `src/components/`. Test helpers live in `src/test-helpers/`.
 
-Code under `src/` never imports with `../`: use SvelteKit's `$lib` or one of the aliases defined in `svelte.config.js` — `$components`, `$playground`, `$shared`, `$test-helpers`, `$routes` — and keep same-folder imports relative (`./`). Inside `src/lib/`, only `$lib` is allowed (plus `$test-helpers` in test files); ESLint enforces it.
+Code under `src/` never imports with `../`: use SvelteKit's `$lib` or one of the aliases defined in `svelte.config.js` — `$components`, `$playground`, `$shared`, `$test-helpers`, `$routes` — and keep same-folder imports relative (`./`). Every import path is fully specified, with its `.js` or `.svelte` extension (for example `$lib/qrcode/build.js` for `build.ts`). Inside `src/lib/`, only `$lib` is allowed (plus `$test-helpers` in test files); ESLint enforces it.
 
 The component is written in **Svelte 4** syntax (`export let` props, `$:` reactive statements, slots, `createEventDispatcher`). Because `dist/` ships `.svelte` source that each consumer compiles with their own Svelte version, contributions must stay valid across the whole `svelte ^3.54.0 || ^4.0.0` peer range — no runes, snippets, or other Svelte 5-only APIs. v4, written for Svelte 5, lives on `master` / `development`.
 

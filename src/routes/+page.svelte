@@ -7,17 +7,17 @@ non-default options are mirrored in the URL hash, so a link restores them.
 <script lang="ts">
 	import { onDestroy, onMount } from "svelte";
 
-	import { QRCode } from "$lib/index";
+	import { QRCode } from "$lib/index.js";
 
-	import { BRAND_QR_CODE_PROPS } from "$shared/brand-qr-code";
+	import { BRAND_QR_CODE_PROPS } from "$shared/brand-qr-code.js";
 	import CodeBlock from "$shared/CodeBlock.svelte";
-	import { GITHUB_URL, NPM_URL, PACKAGE_NAME } from "$shared/sample-values";
+	import { GITHUB_URL, NPM_URL, PACKAGE_NAME } from "$shared/sample-values.js";
 	import InstallTabs from "$playground/InstallTabs.svelte";
 	import OptionsPanel from "$playground/OptionsPanel.svelte";
 	import PreviewCard from "$playground/PreviewCard.svelte";
-	import { buildCodeExample } from "$playground/code-example";
-	import { buildQrCodeProps, createDefaultOptions } from "$playground/options";
-	import { decodeOptionsHash, encodeOptionsHash } from "$playground/share";
+	import { buildCodeExample } from "$playground/code-example.js";
+	import { buildQrCodeProps, createDefaultOptions } from "$playground/options.js";
+	import { decodeOptionsHash, encodeOptionsHash } from "$playground/share.js";
 
 	const DESCRIPTION =
 		"QR Code generator component for Svelte and SvelteKit, with no dependencies: 51 shapes, gradients, logos, and PNG, JPG, WebP or SVG downloads.";

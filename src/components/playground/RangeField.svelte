@@ -11,7 +11,7 @@ Usage:
 -->
 
 <script lang="ts">
-	import type { NumberRange } from "./options";
+	import type { NumberRange } from "./options.js";
 
 	/** `id` of the slider, referenced by its label and readout. **Required.** */
 	export let id: string;

@@ -11,9 +11,9 @@ Usage:
 -->
 
 <script lang="ts">
-	import type { DataPreset, PlaygroundOptions } from "./options";
+	import type { DataPreset, PlaygroundOptions } from "./options.js";
 
-	import { DOWNLOAD_FILE_FORMATS } from "$lib/index";
+	import { DOWNLOAD_FILE_FORMATS } from "$lib/index.js";
 
 	import {
 		ANCHORS_INNER_SHAPE_TILES,
@@ -21,7 +21,7 @@ Usage:
 		createInheritTile,
 		MODULES_SHAPE_TILES,
 		SHAPE_TILES,
-	} from "./shape-tiles";
+	} from "./shape-tiles.js";
 	import {
 		ANCHOR_KEYS,
 		ANCHOR_LABELS,
@@ -29,7 +29,7 @@ Usage:
 		MAX_DATA_LENGTH,
 		MAX_TITLE_LENGTH,
 		NUMBER_RANGES,
-	} from "./options";
+	} from "./options.js";
 	import ChoicePills from "./ChoicePills.svelte";
 	import ColorField from "./ColorField.svelte";
 	import GradientFields from "./GradientFields.svelte";
