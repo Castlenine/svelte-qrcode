@@ -1,212 +1,103 @@
-const Configuration = {
-	extends: ['@commitlint/config-conventional'],
-	rules: {
-		'body-leading-blank': [2, 'always'],
-		'body-max-line-length': [2, 'always', 120],
-		'footer-leading-blank': [2, 'always'],
-		'footer-max-line-length': [2, 'always', 120],
-		'header-max-length': [2, 'always', 120],
-		'header-trim': [2, 'always'],
-		'scope-case': [1, 'always', 'lower-case'],
-		'subject-case': [
-			1,
-			'always',
-			[
-				'lower-case', // lower case
-				'upper-case', // UPPERCASE
-				'camel-case', // camelCase
-				'kebab-case', // kebab-case
-				'pascal-case', // PascalCase
-				'sentence-case', // Sentence case
-				'snake-case', // snake_case
-				'start-case', // Start Case
-			],
-		],
-		'subject-empty': [2, 'never'],
-		'subject-full-stop': [2, 'never', '.'],
-		'type-case': [2, 'always', 'lower-case'],
-		'type-empty': [2, 'never'],
-		'type-enum': [
-			2,
-			'always',
-			[
-				'BREAKING-CHANGE',
-				'build',
-				'cherry-pick',
-				'chore',
-				'ci',
-				'comment',
-				'config',
-				'docs',
-				'feat',
-				'fix',
-				'hotfix',
-				'perf',
-				'prune',
-				'refactor',
-				'revert',
-				'security',
-				'storybook',
-				'style',
-				'temp',
-				'test',
-				'version',
-				'wip',
-			],
-		],
-	},
-	prompt: {
-		questions: {
-			type: {
-				description: 'Select the type of change you are committing',
-				enum: {
-					'BREAKING-CHANGE': {
-						description: 'A commit that introduces a breaking change',
-						title: 'BREAKING-CHANGE',
-						emoji: '💥',
-					},
-					build: {
-						description:
-							'Changes that affect the build process or external dependencies (example scopes: vite.js, pnpm, etc.)',
-						title: 'Build',
-						emoji: '👷',
-					},
-					'cherry-pick': {
-						description: 'A commit that is a cherry-pick from another branch',
-						title: 'Cherry-pick',
-						emoji: '🍒',
-					},
-					chore: {
-						description:
-							'Changes that do not affect the source code (e.g.: adding, updating or removing dependencies, etc.)',
-						title: 'Chore',
-						emoji: '🧹',
-					},
-					ci: {
-						description: 'Changes to our CI/CD configuration files and scripts (example scopes: GitHub Actions, etc.)',
-						title: 'CI',
-						emoji: '🎡',
-					},
-					comment: {
-						description: 'A commit that only contains comment(s) changes',
-						title: 'Comment',
-						emoji: '💬',
-					},
-					config: {
-						description: 'Changes to configuration files (e.g.: eslint, prettier, tsconfig.json, etc.)',
-						title: 'Config',
-						emoji: '⚙️',
-					},
-					docs: {
-						description: 'Documentation only changes',
-						title: 'Documentation',
-						emoji: '📝',
-					},
-					feat: {
-						description: 'A new feature',
-						title: 'Feature',
-						emoji: '✨',
-					},
-					fix: {
-						description: 'A bug fix',
-						title: 'Fix',
-						emoji: '🐛',
-					},
-					hotfix: {
-						description: 'A critical bug fix in production',
-						title: 'Hotfix',
-						emoji: '🚑️',
-					},
-					perf: {
-						description: 'A code change that improves performance',
-						title: 'Performance',
-						emoji: '⚡',
-					},
-					prune: {
-						description: 'A commit that removes files, directories, or code',
-						title: 'Prune',
-						emoji: '🪓',
-					},
-					refactor: {
-						description: 'A code change that neither fixes a bug nor adds a feature',
-						title: 'Refactor',
-						emoji: '🔧',
-					},
-					revert: {
-						description: 'Reverts a previous commit',
-						title: 'Revert',
-						emoji: '⏪',
-					},
-					security: {
-						description: 'A change that improves security',
-						title: 'Security',
-						emoji: '🔒',
-					},
-					storybook: {
-						description: 'A change to the storybook configuration or stories',
-						title: 'Storybook',
-						emoji: '📚',
-					},
-					style: {
-						description:
-							'Changes that do not affect the meaning of the code, just the formatting (whitespace, formatting, missing semicolons, etc.)',
-						title: 'Style',
-						emoji: '🎨',
-					},
-					temp: {
-						description: 'Temporary commit that will be removed before merging into the main branch',
-						title: 'Temp',
-						emoji: '⏰',
-					},
-					test: {
-						description: 'Adding missing tests or correcting existing tests',
-						title: 'Test',
-						emoji: '🧪',
-					},
-					version: {
-						description: 'A commit that changes the version of the project',
-						title: 'Version',
-						emoji: '🔖',
-					},
-					wip: {
-						description: 'Work in progress',
-						title: 'WIP',
-						emoji: '🚧',
-					},
-				},
-			},
-			scope: {
-				description:
-					'What is the scope of this change? Please provide details such as the component, file name, etc.\nIf the commit is related to an issue number or specific task, include the ID between square brackets (e.g.: "scope[task-id])"\nNote: parentheses will be automatically added around the scope',
-			},
-			subject: {
-				description: 'Write a brief, imperative tense subject of the change',
-			},
-			body: {
-				description: 'Please provide a more detailed description of the change',
-			},
-			isBreaking: {
-				description: 'Are there any breaking changes?',
-			},
-			breakingBody: {
-				description:
-					'A BREAKING CHANGE commit requires a detailed description in the body. Please enter a comprehensive explanation of the commit',
-			},
-			breaking: {
-				description: 'Describe the breaking changes',
-			},
-			isIssueAffected: {
-				description: 'Does this change affect any open issues?',
-			},
-			issues: {
-				description: 'Add issue number or task ID (e.g.: "fix #123", "feat #123")',
-			},
-			issuesBody: {
-				description:
-					'If issues are closed, the commit requires a body. Please enter a detailed description of the commit',
-			},
+import type { UserConfig } from "@commitlint/types";
+
+const CONFIGURATION = {
+	extends: ["@commitlint/config-conventional"],
+	// A local `parserOpts` object REPLACES the conventional-commits preset's parser options rather than
+	// extending them, so every option the preset supplies (conventional-changelog-conventionalcommits
+	// `createParserOpts`) is restated here — dropping `breakingHeaderPattern` or `noteKeywords` would
+	// silently stop `feat!:` headers and `BREAKING CHANGE:` footers from producing a breaking note.
+	// Both header patterns deliberately differ from the preset's `^(\w*)(?:\((.*)\))?!?: (.*)$` (10.4.1)
+	// in three captures:
+	// - type `[\w-]+` instead of `\w*` — `\w*` can never match the hyphenated types declared in the enum
+	//   below (`BREAKING-CHANGE`, `cherry-pick`); they fail with misleading `type-empty` errors;
+	// - scope `[^)]*` instead of `.*` — a scope cannot contain nested parentheses;
+	// - subject `.+` instead of `.*` — the subject must be non-empty.
+	parserPreset: {
+		parserOpts: {
+			// eslint-disable-next-line security/detect-unsafe-regex
+			headerPattern: /^([\w-]+)(?:\(([^)]*)\))?!?: (.+)$/,
+			// eslint-disable-next-line security/detect-unsafe-regex
+			breakingHeaderPattern: /^([\w-]+)(?:\(([^)]*)\))?!: (.+)$/,
+			headerCorrespondence: ["type", "scope", "subject"],
+			noteKeywords: ["BREAKING CHANGE", "BREAKING-CHANGE"],
+			issuePrefixes: ["#"],
+			revertPattern: /^(?:Revert|revert:)\s"?([\s\S]+?)"?\s*This reverts commit (\w*)\./i,
+			revertCorrespondence: ["header", "hash"],
 		},
 	},
-};
+	rules: {
+		"header-trim": [2, "always"],
+		"header-max-length": [2, "always", 160],
+		"body-leading-blank": [2, "always"],
+		"body-max-line-length": [2, "always", 1000],
+		"footer-leading-blank": [2, "always"],
+		"footer-max-line-length": [2, "always", 160],
+		"scope-case": [1, "always", "lower-case"],
+		// Disabled: a mid-sentence acronym (URL, API, SSR, CSP) satisfies none of commitlint's
+		// allowed cases, so every technically accurate subject in this stack would warn.
+		// `subject-empty`, `subject-full-stop` and `header-max-length` still guard the subject.
+		"subject-case": [0],
+		"subject-empty": [2, "never"],
+		"subject-full-stop": [2, "never", "."],
+		// `upper-case` is allowed solely for the `BREAKING-CHANGE` type; the type-enum below still
+		// restricts which types are legal, so this loosens nothing else.
+		"type-case": [2, "always", ["lower-case", "upper-case"]],
+		"type-empty": [2, "never"],
+		"type-enum": [
+			2,
+			"always",
+			[
+				// A commit whose sole content is the backward-incompatible break; otherwise use `<type>!:` with a `BREAKING CHANGE:` footer.
+				"BREAKING-CHANGE",
+				// Build pipeline and produced artifact: Vite/SvelteKit build config, svelte-package output, publint, build scripts.
+				"build",
+				// Hand-authored cherry-pick commit whose original message is not reused.
+				"cherry-pick",
+				// Residual maintenance fitting no other type — never deps, config, or build.
+				"chore",
+				// Continuous integration and deployment configuration, workflow scripts, automation.
+				"ci",
+				// Non-documentation inline comments (explanations, section banners); JSDoc and `@component` are docs.
+				"comment",
+				// Developer-tooling config that does not change the built artifact: linters, formatters, TypeScript, editor, git hooks, test runners.
+				"config",
+				// Add, update, or remove dependencies or the lockfile.
+				"deps",
+				// Visual change to the rendered component without new functionality: layout, colors, spacing, sample assets.
+				"design",
+				// Markdown docs (README, CHANGELOG, CONTRIBUTING) or in-code docs (JSDoc, `@component`).
+				"docs",
+				// New user-facing functionality or capability.
+				"feat",
+				// Bug fix or issue resolution.
+				"fix",
+				// Urgent fix for a critical production issue on a release or production branch.
+				"hotfix",
+				// Hand-authored merge commit; git default merge messages bypass commitlint.
+				"merge",
+				// Performance optimization with no functional change.
+				"perf",
+				// Removal of dead code, unused files, or obsolete assets with no replacement.
+				"prune",
+				// Restructuring without behavior change or new features.
+				"refactor",
+				// Undo of a previous commit.
+				"revert",
+				// Security vulnerability fix or security enhancement.
+				"security",
+				// Formatting only (whitespace, indentation, semicolons, code-style rules) — not visual design.
+				"style",
+				// Throwaway commit (debug toggles, scaffolding) dropped before merge.
+				"temp",
+				// New or fixed tests.
+				"test",
+				// Project version or version-related metadata.
+				"version",
+				// Incomplete real work, squashed before merge.
+				"wip",
+			],
+		],
+	},
+} as const satisfies UserConfig;
 
-export default Configuration;
+export default CONFIGURATION;

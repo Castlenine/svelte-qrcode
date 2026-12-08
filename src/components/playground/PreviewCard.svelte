@@ -1,0 +1,397 @@
+<!--
+@component
+Live preview of the playground QR code: the rendered code, the encoding it resolved to, the latest error, the download
+link, the share and reset actions, and a log of the component events (newest first, local time).
+
+&nbsp;
+
+Usage:
+```svelte
+<PreviewCard {qrCodeProps} {shareUrl} on:reset={handleReset} on:enableDownload={handleEnableDownload} />
+```
+
+&nbsp;
+
+@event enableDownload {null} - The visitor asked to turn on `shouldGenerateDownloadUrl`.
+@event reset {null} - The visitor asked to restore every default option.
+-->
+
+<script lang="ts">
+	import type { DownloadUrlGeneratedDetail, QrCodeGeneratedDetail } from "$lib/index";
+	import type { EventLogEntry, LoggedEvent } from "./event-log";
+	import type { PlaygroundQrCodeProps } from "./options";
+
+	import { createEventDispatcher } from "svelte";
+
+	import { QRCode } from "$lib/index";
+
+	import CopyButton from "$shared/CopyButton.svelte";
+	import { keyboardScrollable } from "$shared/keyboard-scrollable";
+
+	import { prependEventLogEntry } from "./event-log";
+
+	/** Props of the previewed QR code. **Required.** */
+	export let qrCodeProps: PlaygroundQrCodeProps;
+
+	/**
+	 * Link restoring the current options; `""` until it is known (in the browser).
+	 * @default ""
+	 */
+	export let shareUrl = "";
+
+	const QR_CODE_ID = "playground-qr-code";
+
+	const dispatch = createEventDispatcher<{
+		/** The visitor asked to turn on `shouldGenerateDownloadUrl`. */
+		enableDownload: null;
+		/** The visitor asked to restore every default option. */
+		reset: null;
+	}>();
+
+	let download: DownloadUrlGeneratedDetail | undefined;
+	let encoding: QrCodeGeneratedDetail | undefined;
+	let errorMessage = "";
+	let eventLog: readonly EventLogEntry[] = [];
+
+	/**
+	 * Adds an event at the top of the log, stamped with the current time.
+	 * @param event - Event name and its detail as text.
+	 */
+	function logEvent(event: LoggedEvent): void {
+		eventLog = prependEventLogEntry(eventLog, event, new Date());
+	}
+
+	/**
+	 * Formats the encoding detail of a generation event.
+	 * @param detail - Resolved encoding.
+	 * @returns The detail as text.
+	 */
+	function formatEncoding(detail: QrCodeGeneratedDetail): string {
+		return `version ${detail.version}, level ${detail.errorCorrectionLevel}, ${detail.mode}`;
+	}
+
+	function handleQrCodeGenerated(event: CustomEvent<QrCodeGeneratedDetail>): void {
+		encoding = event.detail;
+		errorMessage = "";
+		logEvent({ detail: formatEncoding(event.detail), name: "qrCodeGenerated" });
+	}
+
+	function handleQrCodeRegeneratedWithLogo(event: CustomEvent<QrCodeGeneratedDetail>): void {
+		encoding = event.detail;
+		errorMessage = "";
+		logEvent({ detail: formatEncoding(event.detail), name: "qrCodeRegeneratedWithLogo" });
+	}
+
+	function handleQrCodeGenerationFailed(event: CustomEvent<string>): void {
+		encoding = undefined;
+		download = undefined;
+		errorMessage = event.detail;
+		logEvent({ detail: event.detail, name: "qrCodeGenerationFailed" });
+	}
+
+	function handleDownloadUrlGenerated(event: CustomEvent<DownloadUrlGeneratedDetail>): void {
+		download = event.detail;
+		logEvent({ detail: `${event.detail.fileFormat} · ${event.detail.url}`, name: "downloadUrlGenerated" });
+	}
+
+	function handleDownloadUrlGenerationFailed(event: CustomEvent<string>): void {
+		download = undefined;
+		logEvent({ detail: event.detail, name: "downloadUrlGenerationFailed" });
+	}
+
+	function handleClearEventLog(): void {
+		eventLog = [];
+	}
+
+	function handleEnableDownload(): void {
+		dispatch("enableDownload");
+	}
+
+	function handleReset(): void {
+		dispatch("reset");
+	}
+
+	$: eventCountLabel = eventLog.length === 1 ? "1 entry" : `${eventLog.length} entries`;
+
+	$: if (!qrCodeProps.shouldGenerateDownloadUrl) download = undefined;
+</script>
+
+<section class="preview-card card" aria-labelledby="preview-title">
+	<header class="preview-header">
+		<h2 id="preview-title" class="preview-title">Preview</h2>
+		{#if encoding}
+			<ul class="chip-list" aria-label="Resolved encoding">
+				<li class="chip">Level <strong>{encoding.errorCorrectionLevel}</strong></li>
+				<li class="chip">Mode <strong>{encoding.mode}</strong></li>
+			</ul>
+		{/if}
+	</header>
+
+	<div class="preview-stage">
+		{#if errorMessage}
+			<p class="preview-placeholder">Nothing to render</p>
+		{/if}
+		<div class="preview-frame" class:is-responsive={qrCodeProps.isResponsive}>
+			<QRCode
+				id={QR_CODE_ID}
+				{...qrCodeProps}
+				on:downloadUrlGenerated={handleDownloadUrlGenerated}
+				on:downloadUrlGenerationFailed={handleDownloadUrlGenerationFailed}
+				on:qrCodeGenerated={handleQrCodeGenerated}
+				on:qrCodeGenerationFailed={handleQrCodeGenerationFailed}
+				on:qrCodeRegeneratedWithLogo={handleQrCodeRegeneratedWithLogo} />
+		</div>
+	</div>
+
+	{#if errorMessage}
+		<p class="preview-error" role="alert">{errorMessage}</p>
+	{/if}
+
+	<div class="preview-actions">
+		{#if !qrCodeProps.shouldGenerateDownloadUrl}
+			<button class="button button-primary" type="button" on:click={handleEnableDownload}>Enable download</button>
+		{:else if download}
+			<a class="button button-primary" href={download.url} download="qr-code.{download.fileFormat}"
+				>Download {download.fileFormat.toUpperCase()}</a>
+		{:else}
+			<button class="button" type="button" disabled>
+				{errorMessage === "" ? "Preparing the download…" : "Download unavailable"}
+			</button>
+		{/if}
+		<CopyButton label="Copy link" text={shareUrl} />
+		<button class="button reset-button" type="button" on:click={handleReset}>Reset</button>
+	</div>
+
+	<div class="event-log">
+		<div class="event-log-header">
+			<h3 id="event-log-title" class="event-log-title">
+				Events <span class="event-log-count">{eventCountLabel}</span>
+			</h3>
+			<button class="clear-button" type="button" disabled={eventLog.length === 0} on:click={handleClearEventLog}
+				>Clear</button>
+		</div>
+		{#if eventLog.length === 0}
+			<p class="event-log-empty">No event yet.</p>
+		{:else}
+			<div use:keyboardScrollable class="event-log-scroll" role="region" aria-labelledby="event-log-title">
+				<ol class="event-log-list">
+					{#each eventLog as entry (entry.id)}
+						<li class="event-log-entry" class:is-failure={entry.name.endsWith("Failed")}>
+							<span class="event-time">{entry.time}</span>
+							<span class="event-name">{entry.name}</span>
+							{#if entry.detail}
+								<span class="event-detail">{entry.detail}</span>
+							{/if}
+						</li>
+					{/each}
+				</ol>
+			</div>
+		{/if}
+	</div>
+</section>
+
+<style>
+	.preview-card {
+		display: flex;
+		gap: 1rem;
+		flex-direction: column;
+		padding: 1.25rem;
+	}
+
+	.preview-header {
+		display: flex;
+		gap: 0.5rem 1rem;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.preview-title {
+		margin: 0;
+		font-size: 1.125rem;
+	}
+
+	.chip-list {
+		display: flex;
+		gap: 0.375rem;
+		flex-wrap: wrap;
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+
+	.chip {
+		padding: 0.125rem 0.625rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-pill);
+		background-color: var(--color-surface-raised);
+		color: var(--color-text-muted);
+		font-size: 0.75rem;
+	}
+
+	.chip strong {
+		color: var(--color-accent-text);
+		font-family: var(--font-mono);
+	}
+
+	.preview-stage {
+		position: relative;
+		display: flex;
+		overflow: auto;
+		justify-content: center;
+		align-items: center;
+		min-height: 18rem;
+		max-height: 70vh;
+		padding: 1.5rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-medium);
+		background-color: var(--color-background);
+		background-image: radial-gradient(circle at 1px 1px, var(--color-border) 1px, transparent 0);
+		background-size: 1.25rem 1.25rem;
+	}
+
+	.preview-placeholder {
+		margin: 0;
+		color: var(--color-text-muted);
+		font-size: 0.875rem;
+	}
+
+	.preview-frame {
+		display: flex;
+		justify-content: center;
+		max-width: 100%;
+	}
+
+	.preview-frame.is-responsive {
+		width: min(100%, 20rem);
+		outline: 1px dashed var(--color-border-strong);
+		outline-offset: 0.5rem;
+	}
+
+	.preview-frame :global(svg) {
+		display: block;
+		max-width: 100%;
+		height: auto;
+	}
+
+	.preview-error {
+		overflow-wrap: anywhere;
+		padding: 0.75rem 1rem;
+		border: 1px solid #ff8a8066;
+		border-radius: var(--radius-medium);
+		margin: 0;
+		background-color: #ff8a801a;
+		color: var(--color-danger);
+		font-size: 0.875rem;
+	}
+
+	.preview-actions {
+		display: flex;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+		align-items: center;
+	}
+
+	.reset-button {
+		margin-left: auto;
+	}
+
+	.event-log {
+		padding-top: 1rem;
+		border-top: 1px solid var(--color-border);
+	}
+
+	.event-log-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 0.5rem;
+	}
+
+	.event-log-title {
+		margin: 0;
+		font-size: 0.875rem;
+	}
+
+	.event-log-count {
+		color: var(--color-text-muted);
+		font-size: 0.75rem;
+		font-weight: 400;
+	}
+
+	.clear-button {
+		padding: 0.125rem 0.5rem;
+		border: 0;
+		border-radius: var(--radius-small);
+		background-color: transparent;
+		color: var(--color-accent-text);
+		font: inherit;
+		font-size: 0.8125rem;
+		cursor: pointer;
+	}
+
+	.clear-button:hover {
+		background-color: var(--color-surface-raised);
+	}
+
+	.clear-button:disabled {
+		color: var(--color-text-muted);
+		cursor: not-allowed;
+	}
+
+	.event-log-empty {
+		margin: 0;
+		color: var(--color-text-muted);
+		font-size: 0.8125rem;
+	}
+
+	.event-log-scroll {
+		overflow-y: auto;
+		overscroll-behavior: contain;
+
+		/* 10 entries (two 0.75rem lines at line-height 1.6, plus 0.75rem of padding) and the 9 gaps between them */
+		max-height: calc(10 * (2 * 0.75rem * 1.6 + 0.75rem) + 9 * 0.25rem);
+		border-radius: var(--radius-small);
+	}
+
+	.event-log-list {
+		display: flex;
+		gap: 0.25rem;
+		flex-direction: column;
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		line-height: 1.6;
+	}
+
+	.event-log-entry {
+		display: grid;
+		gap: 0 0.75rem;
+		grid-template-columns: auto minmax(0, 1fr);
+		padding: 0.375rem 0.5rem;
+		border-radius: var(--radius-small);
+		background-color: var(--color-surface-raised);
+	}
+
+	.event-time {
+		color: var(--color-text-muted);
+	}
+
+	.event-name {
+		color: var(--color-success);
+	}
+
+	.event-log-entry.is-failure .event-name {
+		color: var(--color-danger);
+	}
+
+	.event-detail {
+		overflow: hidden;
+		grid-column: 2;
+		color: var(--color-text-muted);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+</style>

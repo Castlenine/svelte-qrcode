@@ -1,0 +1,4 @@
+{
+  "*.{css,svelte}": ["pnpm stylelint:staged:fix", "pnpm format:staged"],
+  "*.{html,svg}": ["pnpm stylelint:staged:fix"]
+}

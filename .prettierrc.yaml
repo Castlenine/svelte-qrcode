@@ -1,6 +1,7 @@
 plugins:
-  - 'prettier-plugin-svelte'
+  - "prettier-plugin-svelte"
 
+svelteSortOrder: options-scripts-markup-styles
 arrowParens: always
 bracketSameLine: true
 bracketSpacing: true
@@ -14,17 +15,19 @@ quoteProps: as-needed
 requirePragma: false
 semi: true
 singleAttributePerLine: false
-singleQuote: true
-svelteSortOrder: options-scripts-markup-styles
-tabWidth: 2
+singleQuote: false
 trailingComma: all
+tabWidth: 2
 useTabs: true
 
-# Formatting the package.json with anything other than spaces will cause issues when running install...
 overrides:
+  - files: "*.svelte"
+    options:
+      parser: svelte
   - files:
-      - '**/package.json'
-      - '**/*.json'
+      - "**/package.json"
+      - "*.json"
+      - "*.jsonc"
     options:
       tabWidth: 2
       useTabs: false

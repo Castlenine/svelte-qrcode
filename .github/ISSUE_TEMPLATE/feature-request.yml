@@ -1,0 +1,54 @@
+name: Feature Request
+description: Suggest a feature for @castlenine/svelte-qrcode
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion! Please check the [README](https://github.com/Castlenine/svelte-qrcode#readme) and the [gallery](https://svelte-qrcode.castlenine.io/gallery) first — the feature may already be covered by an existing prop.
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Problem / Motivation
+      description: Describe the problem or motivation behind this feature request. Why would this be useful?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed-solution
+    attributes:
+      label: Proposed Solution
+      description: Describe how you envision this feature working. A sketch of the new prop or event API is encouraged.
+      placeholder: |
+        <QRCode data="https://example.com" newProp="value" on:newEvent={handleNewEvent} />
+      render: svelte
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Describe any alternative solutions or workarounds you have considered.
+    validations:
+      required: false
+
+  - type: textarea
+    id: design-references
+    attributes:
+      label: Design References
+      description: Links or images of the desired QR code style or behavior.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I have searched the existing issues and this feature has not been requested yet.
+          required: true
+        - label: (Optional) I am willing to open a pull request for this feature.
+          required: false

@@ -29,13 +29,19 @@
     "strictFunctionTypes": true, // Enable strict checking of function types
     "strictNullChecks": true, // Enable strict null checks
     "strictPropertyInitialization": true, // Enable strict checking of property initialization in classes
-    "verbatimModuleSyntax": true // Forces you to use import type and export type
+    "verbatimModuleSyntax": true, // Forces you to use import type and export type
+    "types": ["node", "vitest/globals"] // `vitest/globals` backs `test.globals: true` in vite.config.ts
   },
   "include": [
     "src/**/*.d.ts",
     "src/**/*.ts",
     "src/**/*.js",
-    "src/**/*.svelte"
+    "src/**/*.svelte",
+    "./.commitlintrc.ts",
+    "./.ncurc.js",
+    "./eslint.config.ts",
+    "./svelte.config.js",
+    "./vite.config.ts"
   ],
   "exclude": [
     "*.backup",
@@ -43,6 +49,6 @@
     "dist",
     "node_modules",
     "static",
-    "svelte-kit"
+    ".svelte-kit"
   ]
 }
